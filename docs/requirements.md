@@ -106,7 +106,8 @@ Fill in mode.
   ("TORSO", then base / mid / outer slightly smaller) so the label column stays narrow.
 - Mannequin for empty outfits: tried (mockup 17), dropped.
 - Day under the calendar (mockup 21): no "1 outfit" text; one outfit → a small + to add another that day;
-  several → a ‹ 1 / 2 › switcher, and a count on the calendar cell. Torso sub-labels centred under "TORSO".
+  several → a ‹ 1 / 2 › switcher and the + still beside it (a day can hold any number); the calendar cell
+  shows just a tiny + in its corner. Palette options: mockup 22. Torso sub-labels centred under "TORSO".
   Add item floats (rounded, shadow, sentence case) like the very first version.
 - Tapping the collage (mockup 20) opens it full screen (swipe between days, items along the bottom) with
   Adjust: drag, pinch, forward/back, Auto layout, undo; the selected garment gets a thin dotted outline.
