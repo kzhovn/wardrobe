@@ -100,7 +100,7 @@ Fill in mode.
 
 - Ruled out: matching Raspberry's palette, dark mode, calendar tinted by outfit colour.
 - **Palette: Teal** (#18636B, fills #E7F2F3, calendar days #F2F8F8, collage background almost white #FBFDFD);
-  two-accent variants in mockups 23–24 (none picked yet).
+  two-accent variants in mockups 23–25 (espresso + teal, oxblood + teal under consideration). Add item: no glow.
   Narrow slot-label column.
 - **Baseline (mockup 19):** Stitch on pure white (originally indigo #2E4A8B); soft blue fills with rounded corners
   (calendar days, + boxes) like the first design; very pale blue behind the collage; solid hairlines, no dotted
