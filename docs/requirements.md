@@ -99,7 +99,9 @@ Fill in mode.
 ## Visual style (in progress)
 
 - Ruled out: matching Raspberry's palette, dark mode, calendar tinted by outfit colour.
-- **Baseline (mockup 19):** Stitch on pure white with indigo #2E4A8B; soft blue fills with rounded corners
+- **Palette: Teal** (#18636B, fills #E7F2F3, collage background almost white #FBFDFD); two-accent variants in
+  mockup 23. Narrow slot-label column.
+- **Baseline (mockup 19):** Stitch on pure white (originally indigo #2E4A8B); soft blue fills with rounded corners
   (calendar days, + boxes) like the first design; very pale blue behind the collage; solid hairlines, no dotted
   lines anywhere; selected day outlined in indigo. IBM Plex Mono for dates/labels/buttons, Work Sans for item
   names. Editor keeps one row per slot (cubbies tried in mockups 17–19 and dropped); torso labels on two lines
