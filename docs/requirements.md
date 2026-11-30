@@ -99,9 +99,11 @@ Fill in mode.
 ## Visual style (in progress)
 
 - Ruled out: matching Raspberry's palette, dark mode, calendar tinted by outfit colour.
-- **Baseline (mockup 17):** Stitch on pure white (indigo #2E4A8B, dashed seams for grid cells, cubbies and
-  dividers, but no outline on days that have an outfit; the selected day and the outfit box are solid lines), IBM Plex Mono for dates/labels/buttons, Work
-  Sans for item names. Editor slots as two-column cubbies (from R). Rest of Ticket dropped.
+- **Baseline (mockup 19):** Stitch on pure white with indigo #2E4A8B; soft blue fills with rounded corners
+  (calendar days, + boxes) like the first design; very pale blue behind the collage; solid hairlines, no dotted
+  lines anywhere; selected day outlined in indigo. IBM Plex Mono for dates/labels/buttons, Work Sans for item
+  names. Editor slots as two-column cubbies with short labels (Base, Mid, Outer, Legs, Feet, Acc.) beside the
+  item, not above it (left vs rotated: open).
 - Mannequin for empty outfits: tried (mockup 17), dropped.
 - Also liked earlier (mockup 15): Lookbook, Rail, Scrapbook, Block.
 
