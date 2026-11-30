@@ -117,6 +117,13 @@ Fill in mode.
   Adjust: drag, pinch, forward/back, Auto layout, undo; the selected garment gets a thin dotted outline.
 - Also liked earlier (mockup 15): Lookbook, Rail, Scrapbook, Block.
 
+## Item list (in progress, mockups 28–29)
+
+- One search box that also takes filters; a row of **type chips** (All, Tops, Trousers, Skirts, Dresses, Layers,
+  Shoes, Acc.) for one-tap filtering; cluster as "MAIN ▾" in the header; incomplete items get an **amber dot**.
+  The separate Search tab is folded in: the bottom bar is Outfits / Items. Searching narrows in place.
+- Layout: list or two-across (photo grid, or small photo + name/brand); no wear counts or dates in the list.
+
 ## Insights
 
 - Items frequently worn together (co-occurrence, ranked by lift so everyday shoes don't top everything).
