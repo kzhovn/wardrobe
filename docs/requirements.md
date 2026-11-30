@@ -102,8 +102,7 @@ Fill in mode.
 - **Baseline (mockup 19):** Stitch on pure white with indigo #2E4A8B; soft blue fills with rounded corners
   (calendar days, + boxes) like the first design; very pale blue behind the collage; solid hairlines, no dotted
   lines anywhere; selected day outlined in indigo. IBM Plex Mono for dates/labels/buttons, Work Sans for item
-  names. Editor slots as two-column cubbies headed Base, Mid, Outer, Legs, Feet, Acc.; each item's name sits
-  beside its picture, and a cubby's items stack.
+  names. Editor keeps one row per slot (cubbies tried in mockups 17–19 and dropped).
 - Mannequin for empty outfits: tried (mockup 17), dropped.
 - Also liked earlier (mockup 15): Lookbook, Rail, Scrapbook, Block.
 
