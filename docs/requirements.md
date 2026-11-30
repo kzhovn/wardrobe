@@ -1,0 +1,139 @@
+# Wardrobe tracker: requirements
+
+Personal, single-user wardrobe tracker to replace OpenWardrobe: fewer features and popups, the QoL it lacks,
+and my data always exportable. Separate repo, same stack as Raspberry (Kotlin, Room offline-first, Glance widget).
+
+## Scope
+
+**MVP: phone only.** No server, no cloud calls; everything on-device.
+
+**Later:** web app, sync server, cloud vision (items from a selfie), care-label OCR (MVP only if it tests well),
+"not worn recently", why-retired stats, To do → Raspberry tasks, packing lists from trips, warmth-aware ranking,
+outfit planning, **indoor view** of an outfit (coat/jacket, gloves, hat, scarf taken off, layout re-run; mockup 12),
+hair styling.
+
+## Items
+
+- Add from a **photo** or a **name** ("Madewell jeans": brand + type parsed; no photo → type silhouette).
+- Photo pipeline, all on-device and reversible (original always kept, edits stored as settings):
+  - background removal (ML Kit Subject Segmentation)
+  - straighten: rotate-only (fit the mask's min-area rectangle)
+  - optional cleanup: white balance, contrast
+- Fields:
+  - title, **type** (drives slot), photos (main + extra)
+  - **brand**: empty (not entered) / **N/A** (deliberately none) / a name
+  - size: free text
+  - **colours**: main + additional, each a specific shade (name + hex) and a general group ("Navies and Blues");
+    detected from the masked photo, manual override wins
+  - materials: primary + secondary
+  - pattern (solid, floral, stripes…)
+  - **source** (purchased, gift, inherited, handmade, swapped, borrowed), **secondhand** yes/no,
+    where bought, purchase date, cost → **cost per wear**
+  - **warmth**: warm / neutral (default) / cool, optional
+  - **pockets**: good / meh / none / unrated; only on types that can have them
+  - tags (free, `key:value` allowed)
+  - **notes**: one free field, anything
+  - **To do** flag: something to do with it (mend, hem, alter…), details in notes
+  - **catch-all**: imported fields we don't model (sleeve length, neckline, style, embellishments, AI notes…),
+    shown read-only, editable/deletable
+- Times worn: from wear log + manual increments.
+- **Retire** with a reason (holes, don't like, doesn't fit…); retired items kept forever.
+- **Clusters**: named, overlapping item sets (Main, Formal, Cozy, Outdoor…). New items go in Main.
+
+## Types and slots
+
+- Slots, each holding **one** or **stacking**:
+  - one: torso base, torso outer, feet, socks, scarf, ears, head, belt, bag
+  - stacks: torso mid, legs, necklace, pin, hands, wrist
+- A jacket under a coat is a mid layer. Legs only really stack as leggings/tights under a skirt or dress.
+- Whole-body items (dress) take torso base and show faded ("ghost") in legs, so leggings can go under.
+- A type lists the slots it may take (button-down: torso base or mid; scarf: scarf, or torso mid/outer as a
+  shawl) and its order inside a stack. On adding, an item takes its first allowed open slot.
+- Slots never block logging (it's a log: I wore it); a second item in a one-item slot just shows two. They drive
+  the editor, collage layout and interchangeable groups. "Also wearing" holds only slotless items.
+
+## Outfit editor (settled in mockup round 4)
+
+- Log is a month calendar; tap any past day to log or backfill it ("+ Log an outfit for <date>", or "Or pick…"
+  a recent outfit).
+- Editor: collage on top, then slot rows Torso base / mid / outer, Legs, Feet, then a folded Accessories row
+  (its item thumbnails, or "none", on the right).
+- **Principle: ease of adding, fewest taps.** No hints or controls on filled rows.
+- A + only on completely empty rows; tap it (or the row) to pick for that slot. No "can move" hints:
+  moving an item = dragging it to another row.
+- Tapping an item opens the picker straight away replacing that item; an "Add alongside" toggle at the top
+  switches the same picker to adding.
+- One "+ Add item" button: picker with search + cluster chips (Main default); items with an open slot first,
+  the rest under "Slot already filled", faded.
+
+## Outfits and wear log
+
+- An outfit: items + optional photos (selfies). Mainly a **log**.
+- Wear entries: date + optional time/label; several per day.
+- **Collage** laid out automatically by slot, then adjustable (move, scale, rotate, z-order). Rules are in
+  mockups 10–12 (rules list in 10; hats: sun hat above the head, others up-right of the outermost layer's
+  collar) and `docs/mockups/layout_prototype.py`; in short: photos cropped to the garment;
+  sizes from garment **length** in units of a waist-length top; body on the left, layers stepping right and
+  down (jackets + coats grouped); shoes mostly overlapping the bottom of the legs (vertical space is at a
+  premium); accessories hug the outfit's outline on the right; then scaled to fill the frame.
+- Hard rules: nothing drawn transparent; no item more than 80% covered (whatever is on top slides away).
+  Overlap is fine. Bags overlap into the collage instead of widening it, and never sit above the shoulders. Same-colour layers step further apart.
+- Items need a **length** field for this (imported where OpenWardrobe has it; the 10 garments without one
+  — 6 skirts, 3 dresses, 1 jacket — get asked once after import; until then a skirt counts as midi).
+- **Styling** per outfit, no dragging: trousers/skirt **tucked** (not / into the top / into top + mid layers),
+  drawn over those layers with the belt on the waistband. Also: layer **open / buttoned** (default open; often
+  weather-dependent, so never required), **scarf as a shawl**, **pin on a chosen item** (default outermost
+  layer), "worn over" = tuck (swim shorts over a one-piece). Sleeves rolled: label only. Hair: later.
+  Set at the top of the sheet that opens when you tap the item (same tap as replace), with a live collage;
+  only items with something to style show it. "Buttoned" needs the item's **closes** field (buttons / zip /
+  none; guessed from the name).
+- Item picker shows the **Main** cluster by default, switchable to any other cluster.
+- Widget: log today's outfit in one tap (pick a recent outfit or items).
+
+## Insights
+
+- Items frequently worn together (co-occurrence, ranked by lift so everyday shoes don't top everything).
+- **Interchangeable groups**: same slot + type (+ similar colour), e.g. "any of my 4 jeans".
+- Cost per wear.
+
+## Search
+
+One box, text and filters together, Raspberry-style: `black t-shirt`, `warm`, `retired`, `todo`,
+`brand:madewell`, `cluster:cozy`, `pockets:good`. Covers the duplicate check ("do I already own…").
+
+## Export
+
+Zip of JSON + photos, any time. The format is documented, so it's also the backup.
+
+## OpenWardrobe import (one-off)
+
+Data already exported 2026-11-30: `~/Downloads/openwardrobe-export/` (`data.json`, `images/` with every photo
+named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history from 2025-12.
+
+| OpenWardrobe | Becomes |
+|---|---|
+| Category + sub-type (Tops → T-Shirts) | type (mapping table) |
+| Title, size, primary/secondary material, pattern | same |
+| Brand (incl. "N/A") | brand, N/A kept as N/A |
+| Main / Additional colour (group + shade + hex) | colours |
+| Source, Secondhand | source, secondhand |
+| Purchase price, `costValue`, purchase date | cost, purchase date |
+| Personal tag `source:X` | where bought |
+| Personal tag `pockets` | pockets: unrated |
+| Other personal tags, item occasions | tags |
+| Seasons | warmth: Summer → cool, Winter → warm, else neutral |
+| Condition "Needs Repair" | To do flag (other conditions dropped) |
+| Notes (AI-written), sleeve length/type, neckline, style, embellishments, rare type-specific fields, product link | catch-all |
+| Resale value, service history, planned dates | dropped |
+| Wardrobes Main, Outdoor, Special purpose, Cozy jail, Fit issues jail, Purgatory | clusters (sort Fit issues/Purgatory by hand later) |
+| Wardrobe Archive | retired, reason blank |
+| `itemWearDates` / `outfitWearDates` | wear log (date only) |
+| Outfit collage positions (85 outfits) | manual collage layout |
+| Outfit notes (skip "None"), occasions | notes, tags |
+| `imageHasBackground: true` (35) | run background removal on import |
+| Outfits in group "Suggested" (15, never worn) | dropped |
+
+## Next: mockups
+
+Item list + search, item detail/edit (incl. photo adjust and its undo), add item (photo / name), outfit log +
+collage editor, cluster switcher in the picker, widget. Also the type → slot table.
