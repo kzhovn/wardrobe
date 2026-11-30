@@ -120,9 +120,10 @@ Fill in mode.
 ## Item list (in progress, mockups 28–29)
 
 - One search box that also takes filters; a row of **type chips** (All, Tops, Trousers, Skirts, Dresses, Layers,
-  Shoes, Acc.) for one-tap filtering; cluster as "MAIN ▾" in the header; incomplete items get an **amber dot**.
+  Shoes, Acc.) for one-tap filtering; cluster as "MAIN ▾" in the header; incomplete items get a small soft
+  **amber dot**. 21 types in use: how to fit them all is open (mockup 30: scroll row, wrapped, groups, sheet).
   The separate Search tab is folded in: the bottom bar is Outfits / Items. Searching narrows in place.
-- Layout: list or two-across (photo grid, or small photo + name/brand); no wear counts or dates in the list.
+- Layout: three-across photo grid (A) or list; no wear counts or dates in the list.
 
 ## Insights
 
