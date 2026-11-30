@@ -96,6 +96,12 @@ Fill in mode.
 - Item picker shows the **Main** cluster by default, switchable to any other cluster.
 - Widget: log today's outfit in one tap (pick a recent outfit or items).
 
+## Visual style (in progress)
+
+- Ruled out: matching Raspberry's palette, dark mode, calendar tinted by outfit colour.
+- Liked (mockup 15): Lookbook, Rail, Scrapbook, Block; **Ticket's structure** (numbered line items, perforations,
+  stamp button) but not its pink/blue colours. From the simpler set (mockup 14): **Stitch**, on a whiter ground.
+
 ## Insights
 
 - Items frequently worn together (co-occurrence, ranked by lift so everyday shoes don't top everything).
