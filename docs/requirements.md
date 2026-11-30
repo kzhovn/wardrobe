@@ -10,7 +10,8 @@ and my data always exportable. Separate repo, same stack as Raspberry (Kotlin, R
 **Later:** web app, sync server, cloud vision (items from a selfie), care-label OCR (MVP only if it tests well),
 "not worn recently", why-retired stats, To do → Raspberry tasks, packing lists from trips, warmth-aware ranking,
 outfit planning, **indoor view** of an outfit (coat/jacket, gloves, hat, scarf taken off, layout re-run; mockup 12),
-hair styling.
+hair styling, **tag photos** filling in as much as possible (brand, material, size) and making that easy in
+Fill in mode.
 
 ## Items
 
@@ -36,6 +37,11 @@ hair styling.
   - **To do** flag: something to do with it (mend, hem, alter…), details in notes
   - **catch-all**: imported fields we don't model (sleeve length, neckline, style, embellishments, AI notes…),
     shown read-only, editable/deletable
+- **Complete** (never mandatory): an item is marked incomplete until each of these has a value or an explicit
+  N/A: brand, material, colour (autofilled), length (dresses, skirts, trousers, coats, jackets, cardigans),
+  closes (cardigans, jackets, coats, vests; a guess from the name counts), photo with background removed.
+  Not part of it: pockets, size, source, cost, dates. Shown as a dot; `incomplete` search filter; **Fill in**
+  mode steps through incomplete items showing only the missing fields as one-tap chips + N/A.
 - Times worn: from wear log + manual increments.
 - **Retire** with a reason (holes, don't like, doesn't fit…); retired items kept forever.
 - **Clusters**: named, overlapping item sets (Main, Formal, Cozy, Outdoor…). New items go in Main.
