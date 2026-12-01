@@ -10,7 +10,8 @@ and my data always exportable. Separate repo, same stack as Raspberry (Kotlin, R
 **Later:** web app, sync server, cloud vision (items from a selfie), care-label OCR (MVP only if it tests well),
 "not worn recently", why-retired stats, To do → Raspberry tasks, packing lists from trips, weather-aware ranking,
 outfit planning, **indoor view** of an outfit (coat/jacket, gloves, hat, scarf taken off, layout re-run; mockup 12),
-hair styling, **widget** (log today's outfit in one tap), **pattern detection** (solid vs patterned, then which pattern), **tag photos** filling in as much as possible (brand, material, size) and making that easy in
+hair styling, **Cut** (a good way to do subtypes), **neckline**, **necklace fields** (style, length,
+pendants that need a chain), **widget** (log today's outfit in one tap), **pattern detection** (solid vs patterned, then which pattern), **tag photos** filling in as much as possible (brand, material, size) and making that easy in
 Fill in mode.
 
 ## Items
@@ -144,14 +145,12 @@ Fill in mode.
 - **Tabs** (direction B): header with photo (Adjust), name, type · brand, times worn and last worn. Tabs:
   - **Details**, in sections: About (type, brand, colours, pattern, material, length, pockets on types that
     have them), Origin (where, when, price + cost per wear, de-emphasised), In your wardrobe (groups, tags,
-    To do, notes), Other details (editable chips, "+ Add detail"; kept fields, each only on types it fits: Cut (subtype),
-    Sleeves, Neckline, Details (embellishments, several), Fit (pants), Heel (shoes), Style (necklaces); the
-    rest of the imported extras are dropped; mockup 43),
+    To do, notes), Other details (editable chips, "+ Add detail"; MVP fields, each only on types it fits: Sleeves, Details
+    (embellishments, several), Fit (pants), Heel (shoes); mockup 43),
     Retire at the bottom. Size and weather under More. A missing field shows amber-outlined chips in its row.
   - Jewellery: material = "looks like" tones (gold-tone, silver-tone, rose-gold-tone, bronze-tone) for when
-    the real metal doesn't matter, then metals, stones & such; imported Metal/Stone fill it. Necklaces get
-    necklace length (choker, princess, matinee, opera); a **pendant** (necklace style) has no length and a
-    Chain field (has one / needs one: worn on a chain item in the outfit). Rings get size. No pattern.
+    the real metal doesn't matter, then metals, stones & such; imported Metal/Stone fill it. Rings get size.
+    No pattern. Necklace fields (style, length, pendants needing a chain) are later.
   - **Worn**: wears by month, worn with (from outfits), outfits.
   - **Photos**.
 - Photo adjust: before/after, each step a switch (remove background, erase, straighten, brighten/white
@@ -206,7 +205,8 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Other personal tags, item occasions | tags |
 | Seasons | weather: Summer → Hot, Winter → Cold, else blank |
 | Condition "Needs Repair" | To do flag (other conditions dropped) |
-| Sub-type, sleeve length, neckline, embellishments, fit, heel height, necklace style | Other details (Cut, Sleeves, Neckline, Details, Fit, Heel, Style); embellishment "Pockets" → Pockets |
+| Sleeve length, embellishments, fit, heel height | Other details (Sleeves, Details, Fit, Heel); embellishment "Pockets" → Pockets |
+| Sub-type, neckline, necklace style | kept in the catch-all until Cut / Neckline / necklace fields exist |
 | Notes (AI-written), product link | catch-all |
 | Style, occasions, sleeve type, toe/heel/boot details, design details, condition | dropped (condition "Needs Repair" → To do) |
 | Resale value, service history, planned dates | dropped |
