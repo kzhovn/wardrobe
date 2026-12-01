@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Log, Screen.List -> Column(Modifier.fillMaxSize()) {
                             Box(Modifier.weight(1f)) {
                                 if (s == Screen.Log) OutfitLogScreen(outfitsById, wears, byId, day, { day = it },
-                                    onFull = { screen = Screen.Full(it.id) },
+                                    onEdit = { o, d -> screen = Screen.Editor(o, d, isNew = false) },
                                     onNew = { d -> screen = Screen.Editor(Outfit(UUID.randomUUID().toString()), d, isNew = true) },
                                     onWearAgain = { o, d -> scope.launch { dao.insertWear(Wear(outfitId = o.id, date = d.toString())) } },
                                     onRemove = { w -> scope.launch { dao.deleteWear(w) } })
@@ -118,7 +118,9 @@ class MainActivity : ComponentActivity() {
                         }
                         is Screen.Editor -> {
                             BackHandler { screen = s.back }
-                            OutfitEditorScreen(s.outfit, s.date, all, groups,
+                            // The wear this edit is for, so the editor can open it full screen.
+                            val wear = wears.firstOrNull { it.outfitId == s.outfit.id && it.date == s.date.toString() }
+                            OutfitEditorScreen(s.outfit, s.date, all, groups, shops,
                                 onSave = { o ->
                                     scope.launch {
                                         if (o.items.isNotEmpty() || !s.isNew) dao.saveOutfit(o)
@@ -126,7 +128,9 @@ class MainActivity : ComponentActivity() {
                                     }
                                     screen = s.back
                                 },
-                                onCancel = { screen = s.back })
+                                onCancel = { screen = s.back },
+                                onSaveItem = { scope.launch { dao.insertItems(listOf(it)) } }, onSaveShop = { scope.launch { dao.saveShop(it) } },
+                                onFullScreen = wear?.let { w -> { o -> scope.launch { dao.saveOutfit(o) }; screen = Screen.Full(w.id) } })
                         }
                         Screen.Camera -> {
                             BackHandler { screen = Screen.List }

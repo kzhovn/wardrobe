@@ -56,6 +56,7 @@ import androidx.compose.ui.zIndex
 import com.kzhovn.wardrobe.data.Group
 import com.kzhovn.wardrobe.data.Item
 import com.kzhovn.wardrobe.data.Outfit
+import com.kzhovn.wardrobe.data.Shop
 import com.kzhovn.wardrobe.model.Search
 import com.kzhovn.wardrobe.model.Slot
 import com.kzhovn.wardrobe.model.Types
@@ -67,6 +68,7 @@ import com.kzhovn.wardrobe.model.move
 import com.kzhovn.wardrobe.model.remove
 import com.kzhovn.wardrobe.model.replace
 import com.kzhovn.wardrobe.model.retired
+import com.kzhovn.wardrobe.model.slotFor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -86,15 +88,41 @@ private sealed interface Picking {
     data object Anything : Picking
 }
 
+/** Making a new item from the picker, for [slot] (or wherever it fits): the menu, the camera, then its review. */
+private sealed interface Creating {
+    val slot: Slot?
+    data class Menu(override val slot: Slot?) : Creating
+    data class Camera(override val slot: Slot?) : Creating
+    data class Review(override val slot: Slot?, val photo: String?, val typed: String?) : Creating
+}
+
 /** Edits a draft; nothing is saved until Save, ✕ throws it away. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OutfitEditorScreen(
-    initial: Outfit, date: LocalDate, items: List<Item>, groups: List<Group>,
-    onSave: (Outfit) -> Unit, onCancel: () -> Unit,
+    initial: Outfit, date: LocalDate, items: List<Item>, groups: List<Group>, shops: List<Shop>,
+    onSave: (Outfit) -> Unit, onCancel: () -> Unit, onSaveItem: (Item) -> Unit, onSaveShop: (Shop) -> Unit,
+    onFullScreen: ((Outfit) -> Unit)?,
 ) {
     var outfit by remember { mutableStateOf(initial) }
     var picking by remember { mutableStateOf<Picking?>(null) }
+    var creating by remember { mutableStateOf<Creating?>(null) }
+    when (val c = creating) {
+        is Creating.Camera -> {
+            CameraScreen(single = true, onDone = { creating = Creating.Review(c.slot, it.first(), null) }, onCancel = { creating = null })
+            return
+        }
+        is Creating.Review -> {
+            ReviewScreen(c.photo, c.typed, 0, 1, items, groups, shops,
+                onSave = { item -> onSaveItem(item); outfit = outfit.add(item, c.slot ?: outfit.slotFor(item)) },
+                onSaveShop = onSaveShop, onNext = { creating = null }, onCancel = { creating = null })
+            return
+        }
+        is Creating.Menu -> AddMenu(onCamera = { creating = Creating.Camera(c.slot) },
+            onGallery = { creating = Creating.Review(c.slot, it.first(), null) },
+            onName = { creating = Creating.Review(c.slot, null, it) }, onDismiss = { creating = null })
+        null -> {}
+    }
     var accessoriesOpen by remember { mutableStateOf(initial.items.any { Slot.valueOf(it.slot) in ACCESSORY_ROWS }) }
     val byId = remember(items) { items.associateBy { it.id } }
     // Drag to move: where each row is on screen, and the item being dragged.
@@ -110,6 +138,9 @@ fun OutfitEditorScreen(
                 Text(date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)).uppercase(),
                     style = Label.copy(fontSize = 14.sp, color = Palette.ink, fontWeight = FontWeight.SemiBold))
                 Spacer(Modifier.weight(1f))
+                // Full screen (and Adjust) work on the saved outfit, so this saves first.
+                if (onFullScreen != null && outfit.items.isNotEmpty()) Text("⤢ FULL", style = Label.copy(fontSize = 12.sp, color = Palette.accent),
+                    modifier = Modifier.clickable { onFullScreen(outfit) }.padding(6.dp, 6.dp, 14.dp, 6.dp))
                 Text("SAVE", style = Label.copy(fontSize = 12.sp, color = Palette.accent, fontWeight = FontWeight.SemiBold),
                     modifier = Modifier.clickable { onSave(outfit) }.padding(6.dp))
             }
@@ -147,6 +178,10 @@ fun OutfitEditorScreen(
         ModalBottomSheet(onDismissRequest = { picking = null }, containerColor = Color.White,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Picker(p, outfit, items, groups, byId,
+                onNew = {
+                    val slot = (p as? Picking.ForSlot)?.slot ?: (p as? Picking.Replacing)?.let { r -> Slot.valueOf(outfit.items.first { it.itemId == r.itemId }.slot) }
+                    picking = null; creating = Creating.Menu(slot)
+                },
                 onChoose = { item, alongside ->
                     outfit = when {
                         p is Picking.ForSlot -> outfit.add(item, p.slot)
@@ -238,6 +273,7 @@ private fun SlotRow(
 private fun Picker(
     picking: Picking, outfit: Outfit, items: List<Item>, groups: List<Group>, byId: Map<String, Item>,
     onChoose: (Item, Boolean) -> Unit, onRemove: (String) -> Unit, onStyle: (String, Map<String, String>) -> Unit,
+    onNew: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf(groups.firstOrNull()?.name) }
@@ -272,11 +308,16 @@ private fun Picker(
             }
             TextAction("Remove ${old?.name ?: "it"} from the outfit") { onRemove(r.itemId) }
         }
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.fill).padding(horizontal = 12.dp, vertical = 9.dp)) {
-            if (query.isEmpty()) Text("search", color = Palette.mute, fontSize = 13.5.sp)
-            BasicTextField(query, { query = it }, singleLine = true, textStyle = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.fillMaxWidth())
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Palette.fill).padding(horizontal = 12.dp, vertical = 9.dp)) {
+                if (query.isEmpty()) Text("search", color = Palette.mute, fontSize = 13.5.sp)
+                BasicTextField(query, { query = it }, singleLine = true, textStyle = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth())
+            }
+            Text("+ NEW", style = Label.copy(fontSize = 12.sp, color = Palette.accent, fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.clickable(onClick = onNew).padding(start = 12.dp, top = 8.dp, bottom = 8.dp))
         }
+        Spacer(Modifier.height(8.dp))
         Chips {
             groups.forEach { g -> Chip(g.name, selected = group == g.name) { group = g.name } }
             Chip("All", selected = group == null) { group = null }

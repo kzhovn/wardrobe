@@ -52,7 +52,7 @@ private val DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)
 fun OutfitLogScreen(
     outfits: Map<String, Outfit>, wears: List<Wear>, byId: Map<String, Item>,
     selected: LocalDate, onSelect: (LocalDate) -> Unit,
-    onFull: (Wear) -> Unit, onNew: (LocalDate) -> Unit, onWearAgain: (Outfit, LocalDate) -> Unit,
+    onEdit: (Outfit, LocalDate) -> Unit, onNew: (LocalDate) -> Unit, onWearAgain: (Outfit, LocalDate) -> Unit,
     onRemove: (Wear) -> Unit,
 ) {
     val today = LocalDate.now()
@@ -94,7 +94,7 @@ fun OutfitLogScreen(
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
             if (outfit != null) {
                 Collage(outfit, byId, Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, Palette.rule, RoundedCornerShape(10.dp)).clickable { onFull(wear!!) })
+                    .border(1.dp, Palette.rule, RoundedCornerShape(10.dp)).clickable { onEdit(outfit, selected) })
             } else if (!selected.isAfter(today)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("+ Log an outfit for ${selected.format(DAY)}", color = Palette.accent, fontSize = 15.sp,

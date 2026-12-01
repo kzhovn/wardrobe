@@ -148,7 +148,9 @@ first of its slots that's open; dragging moves it to any slot.
   or shorter; socks peek under long hems; leggings only below a hem; accessories hug the outfit's outline on the
   right; bags overlap the collage, never above the shoulders; hats up-right of the outermost collar (sun hats
   above the head); then scaled to fill the frame. Hard rules: nothing transparent, no item more than 80% covered.
-- **Full screen** (20): tap the collage; swipe between days; items along the bottom. **Adjust**: tap a garment
+- Tapping a day's collage opens the editor; ⤢ FULL there saves and opens full screen. The picker has "+ NEW" to
+  make an item (camera, gallery or name, then its review) that goes straight into the outfit.
+- **Full screen** (20): from the editor; swipe between days; items along the bottom. **Adjust**: tap a garment
   (thin dotted outline), drag, pinch to resize/rotate, forward/back, Auto layout, undo.
 
 ## Item list (28–33)
