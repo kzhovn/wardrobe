@@ -31,7 +31,8 @@ Fill in mode.
     imported primary/secondary become two materials without percentages
   - pattern (solid, floral, stripes…)
   - **origin**: one **where** field: a shop (each shop is marked secondhand or new, so "secondhand" is
-    derived, not entered), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New when
+    derived, not entered; a shop can carry an optional location, e.g. the Goodwill on Main St, since thrifting is
+    hyperlocal), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New when
     the shop isn't known; purchase date (exact, or estimated to a month or a year: "Sep 2024", "2024"), cost →
     **cost per wear**
   - **weather**: Cold / Hot, blank = any weather (the default); coats and jackets autofill Cold, shorts Hot.
@@ -43,9 +44,9 @@ Fill in mode.
   - **catch-all**: imported fields we don't model (sleeve length, neckline, style, embellishments, AI notes…),
     shown read-only, editable/deletable
 - **Complete** (never mandatory): an item is marked incomplete until each of these has a value (brand and
-  material can also be an explicit N/A; length and front can't, they only appear on types that have them): brand, material, colour (autofilled), length (dresses, skirts, trousers, coats, jackets, cardigans),
-  front closes / open (cardigans, jackets, coats, vests; a guess from the name counts), photo with background
-  removed.
+  material can also be an explicit N/A; length can't, it only appears on types that have one): brand, material,
+  colour (autofilled), length (dresses, skirts, pants, coats, jackets, cardigans), photo with background removed.
+  **Front** (closes / open; cardigans, jackets, coats, vests) defaults to closes and lives under More.
   Not part of it: pockets, size, source, cost, dates. Shown as a dot; `incomplete` search filter; **Fill in**
   mode steps through incomplete items showing only the missing fields as one-tap chips + N/A.
 - Times worn: from wear log + manual increments.
@@ -157,8 +158,8 @@ Fill in mode.
   "Save & next photo").
 - Review screen: the photo is processed while you look (background removed, straightened, colours found); type
   guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
-  length/front where relevant (amber dot when empty, never required), then **Origin**: where, when (today
-  filled in), price. Under More: weather (autofilled where the type implies it), size, notes.
+  length where relevant (amber dot when empty, never required), then **Origin**: where, when (today
+  filled in), price. Under More: front (closes by default), weather (autofilled where the type implies it), size, notes.
 - From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
 
 ## Insights
