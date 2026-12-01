@@ -122,10 +122,10 @@ Fill in mode.
 - One search box that also takes filters; a short row of **type chips** ("All ▾", then a few common types) for
   one-tap filtering; "All ▾" opens a sheet of every type with counts, one per line under stacked headings, packed
   into two columns (mockup 32); cluster as "MAIN ▾" in the header; incomplete items get a small soft
-  **amber dot**. Types: Tops, Dresses, Activewear (incl. swimwear) ungrouped; Layers: Cardigans,
-  Sweaters, Jackets (incl. vests), Coats; Bottoms: Pants, Skirts, Shorts; Shoes & socks: Shoes, Socks & tights;
-  Jewellery: Necklaces, Rings, Bracelets, Other; Accessories: Scarves, Hair, Hats, Bags, Belts, Gloves. A group
-  with a single type gets no heading. Say "pants", never "trousers".
+  **amber dot**. Type sheet (mockup 33): All on its own, then sections whose headings are filters themselves:
+  Tops (Shirts, Cardigans, Sweaters), Outerwear (Jackets incl. vests, Coats), Bottoms (Pants, Skirts, Shorts),
+  Dresses, Activewear (incl. swimwear), Shoes & socks (Shoes, Socks & tights), Jewellery (Necklaces, Rings,
+  Bracelets, Other), Accessories (Scarves, Hair, Hats, Bags, Belts, Gloves). Say "pants", never "trousers".
   The separate Search tab is folded in: the bottom bar is Outfits / Items. Searching narrows in place.
 - Layout: three-across photo grid, or a list (one or two across) with names only; no brand, wear counts or dates.
 
