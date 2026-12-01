@@ -3,7 +3,10 @@ package com.kzhovn.wardrobe.model
 // The starting lists from docs/requirements.md; the app lets you add more (a custom value is just a new string).
 
 val COLOUR_GROUPS = listOf("Black", "Grey", "White", "Cream", "Brown", "Red", "Orange", "Yellow", "Green", "Blue",
-    "Purple", "Pink", "Gold", "Silver")
+    "Purple", "Pink", "Gold", "Silver", MULTI)
+
+/** Many colours at once (a print, a patchwork): drawn as a colour wheel, no single hex. */
+const val MULTI = "Multi"
 
 /** A swatch for each colour group, for pickers and items with no shade. */
 val COLOUR_GROUP_HEX = mapOf("Black" to "222222", "Grey" to "9a9a9a", "White" to "ffffff", "Cream" to "efe6d2",

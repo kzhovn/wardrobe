@@ -129,13 +129,13 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
         FieldRow("Name", { editing = Editing.NAME }) { Text(item.name) }
         FieldRow("Type", { editing = Editing.TYPE }) { Text(type?.label ?: item.type) }
     }
-    if (only == null) FieldRow("Brand", { editing = Editing.BRAND }) { if (item.brand == null) EmptyValue(false) else Text(item.brand) }
+    if (shows(Missing.BRAND)) FieldRow("Brand", { editing = Editing.BRAND }) { if (item.brand == null) EmptyValue(false) else Text(item.brand) }
     if (shows(Missing.COLOUR)) FieldRow("Colour", { editing = Editing.COLOUR }) {
         if (item.colours.isEmpty()) EmptyValue(true)
         else Chips {
             item.colours.forEach { c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Swatch(c.hex ?: COLOUR_GROUP_HEX[c.group]); Text(" ${c.shade ?: c.group}", fontSize = 13.5.sp)
+                    Swatch(c.hex ?: COLOUR_GROUP_HEX[c.group], multi = c.group == com.kzhovn.wardrobe.model.MULTI); Text(" ${c.shade ?: c.group}", fontSize = 13.5.sp)
                 }
             }
         }
@@ -145,7 +145,7 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
         SuggestField(listOfNotNull(item.pattern), ranked(PATTERNS, all.mapNotNull { it.pattern }),
             onSelectedTap = { save { it.copy(pattern = null) } }, onPick = { p -> save { it.copy(pattern = p) } })
     }
-    if (only == null) FieldRow("Material") {
+    if (shows(Missing.MATERIAL)) FieldRow("Material") {
         // Ranked among items using the same material list, so shoes suggest leather and jewellery metals.
         val inUse = all.filter { (Types[it.type]?.materials ?: com.kzhovn.wardrobe.model.MaterialList.GARMENT) == materialList }
             .flatMap { it.materials }.map { it.name }.filter { it != NOT_APPLICABLE }
@@ -333,7 +333,7 @@ private fun ColourDialog(current: List<Colour>, onChange: (List<Colour>) -> Unit
                     Row(Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) Palette.accent else Palette.fill)
                         .clickable { colours = if (on) colours.filterNot { it.group == g } else colours + Colour(g) }
                         .padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Swatch(COLOUR_GROUP_HEX[g]); Text(" $g", fontSize = 12.5.sp, color = if (on) Color.White else Palette.ink)
+                        Swatch(COLOUR_GROUP_HEX[g], multi = g == com.kzhovn.wardrobe.model.MULTI); Text(" $g", fontSize = 12.5.sp, color = if (on) Color.White else Palette.ink)
                     }
                 }
             }

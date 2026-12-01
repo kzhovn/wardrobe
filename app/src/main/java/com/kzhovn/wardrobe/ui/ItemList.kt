@@ -46,6 +46,7 @@ import com.kzhovn.wardrobe.model.Search
 import com.kzhovn.wardrobe.model.Section
 import com.kzhovn.wardrobe.model.Types
 import com.kzhovn.wardrobe.model.missing
+import com.kzhovn.wardrobe.model.optionalMissing
 
 /** The type filter: everything, a whole section (its heading), or one type. */
 sealed interface TypeFilter {
@@ -78,7 +79,7 @@ class ItemListState {
 
 /** A few common types stay on screen next to the type chip. */
 private val QUICK = listOf(TypeFilter.OfSection(Section.TOPS), TypeFilter.OfType("pants"),
-    TypeFilter.OfSection(Section.DRESSES), TypeFilter.OfType("skirts"))
+    TypeFilter.OfSection(Section.DRESSES), TypeFilter.OfType("skirts"), TypeFilter.OfType("shoes"))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,15 +94,18 @@ fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>,
     val inGroup = items.filter { group == null || group in it.groups }
     val shown = inGroup.filter { filter.matches(it) && search.matches(it) }
     val incomplete = items.filter { it.retiredOn == null && it.missing().isNotEmpty() }
+    // After the incomplete items, fill-in carries on with items missing only optional fields.
+    val optional = items.filter { it.retiredOn == null && it.missing().isEmpty() && it.optionalMissing().isNotEmpty() }
 
     Column(Modifier.fillMaxSize().background(Color.White)) {
         Row(Modifier.fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("ITEMS", style = Label.copy(fontSize = 15.sp, color = Palette.ink, fontWeight = FontWeight.SemiBold))
             Text("  ${shown.size}", style = Label.copy(fontSize = 11.sp))
             Spacer(Modifier.weight(1f))
-            if (incomplete.isNotEmpty()) Text(
-                "FILL IN · ${incomplete.size}", style = Label.copy(fontSize = 11.sp, color = Palette.amber),
-                modifier = Modifier.clickable { onFillIn(incomplete) }.padding(end = 14.dp),
+            if (incomplete.size + optional.size > 0) Text(
+                if (incomplete.isEmpty()) "FILL IN" else "FILL IN · ${incomplete.size}",
+                style = Label.copy(fontSize = 11.sp, color = if (incomplete.isEmpty()) Palette.mute else Palette.amber),
+                modifier = Modifier.clickable { onFillIn(incomplete + optional) }.padding(end = 14.dp),
             )
             Box {
                 Text("${(group ?: "All").uppercase()} ▾", style = Label.copy(fontSize = 11.sp, color = Palette.ink),

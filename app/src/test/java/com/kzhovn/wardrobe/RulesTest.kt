@@ -10,6 +10,7 @@ import com.kzhovn.wardrobe.data.Wear
 import com.kzhovn.wardrobe.model.Missing
 import com.kzhovn.wardrobe.model.Search
 import com.kzhovn.wardrobe.model.missing
+import com.kzhovn.wardrobe.model.optionalMissing
 import com.kzhovn.wardrobe.model.effectiveLength
 import com.kzhovn.wardrobe.model.wearDates
 import org.junit.Assert.assertEquals
@@ -31,6 +32,11 @@ class RulesTest {
         assertEquals(emptyList<Missing>(), skirt.copy(type = "shoes", brand = null, materials = emptyList()).missing())
         assertEquals(listOf(Missing.COLOUR, Missing.PHOTO),
             skirt.copy(type = "shoes", colours = emptyList(), photos = listOf(Photo("x", removeBackground = true))).missing())
+    }
+
+    @Test fun optionalGapsComeAfter() {
+        assertEquals(emptyList<Missing>(), skirt.optionalMissing())
+        assertEquals(listOf(Missing.BRAND, Missing.MATERIAL), skirt.copy(brand = null, materials = emptyList()).optionalMissing())
     }
 
     @Test fun shirtsAndPantsHaveADefaultLength() {

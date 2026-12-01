@@ -56,8 +56,8 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
   no default) and a photo with the background removed. Brand and material are optional (N/A still available).
   In lists: a tiny dot, the colour of amber the stone (#C8701B). In forms: the missing field itself is outlined
   in a quiet amber (underline on an empty input, borders on its chips; 40). `incomplete` search filter. **Fill
-  in** mode (with Skip) steps
-  through incomplete items showing only the missing fields.
+  in** mode (with Skip) steps through incomplete items showing only the missing fields, then carries on through
+  items missing only brand or material (the header's FILL IN stays, muted, while just those are left).
 
 ### Photos (35)
 
@@ -69,7 +69,7 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 ### Lists (both can be added to in the app)
 
 - **Colour groups**: Black, Grey, White, Cream, Brown, Red, Orange, Yellow, Green, Blue (incl. navy and most
-  teals), Purple, Pink, Gold, Silver. Each colour also keeps its exact shade.
+  teals), Purple, Pink, Gold, Silver, Multi (a colour-wheel swatch). Each colour also keeps its exact shade.
 - **Materials, garments**: Cotton, Linen, Wool, Cashmere, Silk, Polyester, Rayon/viscose, Modal, Nylon,
   Elastane, Acrylic, Down; Denim, Jersey, Chiffon, Satin, Lace. ("Cotton blend" imports as Cotton.)
 - **Materials, shoes and bags**: Leather, Faux leather, Suede, Canvas, Rubber, Mesh, Fabric, Synthetic.
@@ -155,7 +155,7 @@ first of its slots that's open; dragging moves it to any slot.
 - One search box that also takes filters, Raspberry-style: `black t-shirt`, `weather:cold`, `retired`,
   `todo`, `incomplete`, `brand:madewell`, `group:cozy`, `pockets:good`. Narrows in place; covers "do I already
   own…".
-- Group as "MAIN ▾" in the header. Type chips: "All ▾" + a few common types; "All ▾" opens the type sheet:
+- Group as "MAIN ▾" in the header. Type chips: "All ▾" + Tops, Pants, Dresses, Skirts, Shoes; "All ▾" opens the type sheet:
   All, then section headings that are filters themselves (Tops, Outerwear, Bottoms, Dresses, Shoes &
   socks, Jewellery, Accessories) with their types under them, counts, packed into two columns (33).
 - Going into an item and back keeps the search, group, type filter and scroll position.

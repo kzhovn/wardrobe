@@ -53,11 +53,14 @@ fun ItemPhoto(item: Item, modifier: Modifier = Modifier, photo: String? = item.p
 fun AmberDot(modifier: Modifier = Modifier) = Box(modifier.size(5.dp).clip(CircleShape).background(Palette.amber))
 
 @Composable
-fun Swatch(hex: String?, modifier: Modifier = Modifier) = Box(
+fun Swatch(hex: String?, modifier: Modifier = Modifier, multi: Boolean = false) = Box(
     modifier.size(13.dp).clip(CircleShape)
-        .background(hex?.let { Color(("ff$it").toLong(16)) } ?: Palette.fill)
+        .then(if (multi && hex == null) Modifier.background(androidx.compose.ui.graphics.Brush.sweepGradient(MULTI_WHEEL))
+            else Modifier.background(hex?.let { Color(("ff$it").toLong(16)) } ?: Palette.fill))
         .border(1.dp, Color(0x22000000), CircleShape),
 )
+
+private val MULTI_WHEEL = listOf(0xffc0392b, 0xfff1c40f, 0xff3f8f4f, 0xff2e5fa8, 0xff7b4fa0, 0xffc0392b).map { Color(it) }
 
 /** A tappable choice. [missing]: the field is empty, so its choices wear the quiet amber outline. */
 @Composable

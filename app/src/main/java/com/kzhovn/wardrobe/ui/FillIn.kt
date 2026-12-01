@@ -25,6 +25,7 @@ import com.kzhovn.wardrobe.data.Item
 import com.kzhovn.wardrobe.data.Shop
 import com.kzhovn.wardrobe.model.Types
 import com.kzhovn.wardrobe.model.missing
+import com.kzhovn.wardrobe.model.optionalMissing
 
 /** Steps through incomplete items, showing only what each one is missing. */
 @Composable
@@ -32,8 +33,9 @@ fun FillInScreen(
     item: Item, all: List<Item>, index: Int, total: Int, groups: List<Group>, shops: List<Shop>,
     onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onNext: () -> Unit, onDone: () -> Unit,
 ) {
-    // What was missing when this item came up, so a field stays on screen after you fill it.
-    val asked = remember(item.id) { item.missing().toSet() }
+    // What was missing when this item came up, so a field stays on screen after you fill it. Once nothing
+    // needed is missing, the queue goes on to optional gaps.
+    val asked = remember(item.id) { item.missing().ifEmpty { item.optionalMissing() }.toSet() }
     Column(Modifier.fillMaxSize().background(Color.White)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("FILL IN", style = Label.copy(fontSize = 15.sp, color = Palette.ink))
