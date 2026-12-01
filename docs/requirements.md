@@ -35,7 +35,7 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 | Origin | **where** | a shop (each shop marked secondhand or new once, so "secondhand" is derived; optional location, e.g. the Goodwill on Main St), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New |
 | Origin | **when** | exact date, a month, a year or a range ("Sep 2024", "2024", "2014–2018"); new items default to today |
 | Origin | price | → cost per wear, shown de-emphasised next to it |
-| In your wardrobe | **groups** | named, overlapping sets (Main, Formal, Cozy, Outdoor…); new items in Main |
+| In your wardrobe | **groups** | named, overlapping sets (Main, Formal, Cozy, Outdoor, Active…); new items in Main. Activewear is a group, not a type: a sports tee is a Shirt, leggings are Pants |
 | In your wardrobe | tags | free, `key:value` allowed |
 | In your wardrobe | **To do** | flag: something to do with it (mend, hem, alter…), details in notes |
 | In your wardrobe | notes | one free field |
@@ -98,7 +98,6 @@ two. "Also wearing" holds only slotless items.
 | Bottoms | Skirts | legs | Mini · Knee · Midi · Maxi | pockets |
 | Bottoms | Shorts | legs | — | pockets, weather Hot |
 | — | Dresses | base + legs (ghost) | Mini · Knee · Midi · Maxi | pockets, sleeves |
-| — | Activewear (incl. swimwear) | picked on add: top → base, bottom → legs, one-piece → like a dress | — | |
 | Shoes & socks | Shoes | feet | — | heel |
 | Shoes & socks | Socks & tights | socks (socks), legs under (tights) | — | |
 | Jewellery | Necklaces | necklace | — | |
@@ -196,7 +195,7 @@ Exported 2026-11-30 to `~/Downloads/openwardrobe-export/` (`data.json`; `images/
 
 | OpenWardrobe | Becomes |
 |---|---|
-| Category (+ Jewellery type for jewellery) | type: Tops → Shirts; Sweaters, Cardigans, Coats, Pants, Skirts, Shorts, Dresses, Hats, Bags, Belts, Scarves as is; Jackets + Vests → Jackets; Activewear + Swimwear → Activewear; Footwear → Shoes; Hosiery → Socks & tights; Necklaces / Rings / Bracelets; Brooches → Other; Hair Accessories → Hair; Other Accessories → Gloves |
+| Category (+ Jewellery type for jewellery) | type: Tops → Shirts; Sweaters, Cardigans, Coats, Pants, Skirts, Shorts, Dresses, Hats, Bags, Belts, Scarves as is; Jackets + Vests → Jackets; Activewear + Swimwear → their real type (Shirts, Pants, Shorts…) in an "Active" group; Footwear → Shoes; Hosiery → Socks & tights; Necklaces / Rings / Bracelets; Brooches → Other; Hair Accessories → Hair; Other Accessories → Gloves |
 | Title, size, pattern | same |
 | Brand (incl. "N/A") | brand, N/A kept |
 | Main / additional colour (group + shade + hex) | colours |
