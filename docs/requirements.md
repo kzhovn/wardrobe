@@ -27,7 +27,8 @@ Fill in mode.
   - **colours**: main + additional, each a specific shade (name + hex) and a general group ("Navies and Blues");
     detected from the masked photo, manual override wins. Search "blue" matches the group. Borderline shades
     (teal) go to whichever group they cluster with; tune the boundaries later.
-  - materials: primary + secondary
+  - **materials**: like tags, one or more, each with an optional percentage ("Cotton 55% · Polyester 45%");
+    imported primary/secondary become two materials without percentages
   - pattern (solid, floral, stripes…)
   - **origin**: one **where** field: a shop (each shop is marked secondhand or new, so "secondhand" is
     derived, not entered), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New when
@@ -88,7 +89,8 @@ Fill in mode.
   premium); accessories hug the outfit's outline on the right; then scaled to fill the frame.
 - Hard rules: nothing drawn transparent; no item more than 80% covered (whatever is on top slides away).
   Overlap is fine. Bags overlap into the collage instead of widening it, and never sit above the shoulders. Same-colour layers step further apart.
-- Items need a **length** field for this (imported where OpenWardrobe has it; the 10 garments without one
+- Items need a **length** field for this (tops/outerwear: Crop · Hip · Mid-thigh · Knee · Midi · Ankle;
+  layout maps these to drawn length) (imported where OpenWardrobe has it; the 10 garments without one
   — 6 skirts, 3 dresses, 1 jacket — get asked once after import; until then a skirt counts as midi).
 - **Styling** per outfit, no dragging: trousers/skirt **tucked** (not / into the top / into top + mid layers),
   drawn over those layers with the belt on the waistband. Also: layer **open / buttoned** (default open; often
