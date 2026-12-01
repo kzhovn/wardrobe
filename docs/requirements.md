@@ -26,7 +26,7 @@ Fill in mode.
   - size: free text
   - **colours**: main + additional, each a specific shade (name + hex) and a general group ("Navies and Blues");
     detected from the masked photo, manual override wins. Search "blue" matches the group. Borderline shades
-    (teal) go to whichever group they cluster with; tune the boundaries later.
+    (teal) go to whichever colour group they're closest to; tune the boundaries later.
   - **materials**: like tags, one or more, each with an optional percentage ("Cotton 55% · Polyester 45%");
     imported primary/secondary become two materials without percentages
   - pattern (solid, floral, stripes…)
@@ -51,7 +51,7 @@ Fill in mode.
   mode steps through incomplete items showing only the missing fields as one-tap chips + N/A.
 - Times worn: from wear log + manual increments.
 - **Retire** with a reason (holes, don't like, doesn't fit…); retired items kept forever.
-- **Clusters**: named, overlapping item sets (Main, Formal, Cozy, Outdoor…). New items go in Main.
+- **Groups**: named, overlapping item sets (Main, Formal, Cozy, Outdoor…). New items go in Main.
 
 ## Types and slots
 
@@ -76,7 +76,7 @@ Fill in mode.
   moving an item = dragging it to another row.
 - Tapping an item opens the picker straight away replacing that item; an "Add alongside" toggle at the top
   switches the same picker to adding.
-- One "+ Add item" button: picker with search + cluster chips (Main default); items with an open slot first,
+- One "+ Add item" button: picker with search + group chips (Main default); items with an open slot first,
   the rest under "Slot already filled", faded.
 
 ## Outfits and wear log
@@ -101,7 +101,7 @@ Fill in mode.
   Set at the top of the sheet that opens when you tap the item (same tap as replace), with a live collage;
   only items with something to style show it. "Buttoned" needs the item's **front** field (closes / open,
   no closure type; guessed from the name).
-- Item picker shows the **Main** cluster by default, switchable to any other cluster.
+- Item picker shows the **Main** group by default, switchable to any other group.
 
 ## Visual style (in progress)
 
@@ -128,7 +128,7 @@ Fill in mode.
 
 - One search box that also takes filters; a short row of **type chips** ("All ▾", then a few common types) for
   one-tap filtering; "All ▾" opens a sheet of every type with counts, one per line under stacked headings, packed
-  into two columns (mockup 32); cluster as "MAIN ▾" in the header; incomplete items get a small soft
+  into two columns (mockup 32); group as "MAIN ▾" in the header; incomplete items get a small soft
   **amber dot**. Type sheet (mockup 33): All on its own, then sections whose headings are filters themselves:
   Tops (Shirts, Cardigans, Sweaters), Outerwear (Jackets incl. vests, Coats), Bottoms (Pants, Skirts, Shorts),
   Dresses, Activewear (incl. swimwear), Shoes & socks (Shoes, Socks & tights), Jewellery (Necklaces, Rings,
@@ -141,7 +141,7 @@ Fill in mode.
 
 - **Tabs** (direction B): header with photo (Adjust), name, type · brand, times worn and last worn. Tabs:
   - **Details**, in sections: About (type, brand, colours, pattern, material, size, weather), Origin (where,
-    when, price + cost per wear, de-emphasised), In your wardrobe (clusters, To do, notes),
+    when, price + cost per wear, de-emphasised), In your wardrobe (groups, To do, notes),
     then imported extras folded, Retire at the bottom. A missing field shows one-tap chips + N/A in its row.
   - **Worn**: wears by month, worn with (from outfits), outfits.
   - **Photos**.
@@ -158,7 +158,7 @@ Fill in mode.
   "Save & next photo").
 - Review screen: the photo is processed while you look (background removed, straightened, colours found); type
   guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
-  length where relevant (amber dot when empty, never required), clusters (Main by default, add more), then
+  length where relevant (amber dot when empty, never required), groups (Main by default, add more), then
   **Origin**: where, when (today
   filled in), price. Under More: front (closes by default), weather (autofilled where the type implies it), size, notes.
 - From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
@@ -172,7 +172,7 @@ Fill in mode.
 ## Search
 
 One box, text and filters together, Raspberry-style: `black t-shirt`, `warm`, `retired`, `todo`,
-`brand:madewell`, `cluster:cozy`, `pockets:good`. Covers the duplicate check ("do I already own…").
+`brand:madewell`, `group:cozy`, `pockets:good`. Covers the duplicate check ("do I already own…").
 
 ## Export
 
@@ -197,7 +197,7 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Condition "Needs Repair" | To do flag (other conditions dropped) |
 | Notes (AI-written), sleeve length/type, neckline, style, embellishments, rare type-specific fields, product link | catch-all |
 | Resale value, service history, planned dates | dropped |
-| Wardrobes Main, Outdoor, Special purpose, Cozy jail, Fit issues jail, Purgatory | clusters (sort Fit issues/Purgatory by hand later) |
+| Wardrobes Main, Outdoor, Special purpose, Cozy jail, Fit issues jail, Purgatory | groups (sort Fit issues/Purgatory by hand later) |
 | Wardrobe Archive | retired, reason blank |
 | `itemWearDates` / `outfitWearDates` | wear log (date only) |
 | Outfit collage positions (85 outfits) | manual collage layout |
@@ -208,4 +208,4 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 ## Next: mockups
 
 Item list + search, item detail/edit (incl. photo adjust and its undo), add item (photo / name), outfit log +
-collage editor, cluster switcher in the picker, widget. Also the type → slot table.
+collage editor, group switcher in the picker, widget. Also the type → slot table.
