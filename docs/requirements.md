@@ -27,7 +27,7 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 | — | photos | main + extra; original always kept, edits are settings (see Photos) |
 | About | **type** | see `Types and slots`; drives slot, which fields apply, material list |
 | About | **brand** | empty (not entered) / **N/A** (deliberately none) / a name |
-| About | **colours** | main + additional; each a shade (name + hex) and a colour group ("Navies and blues"); detected from the photo, manual wins. Search "blue" matches the group; borderline shades go to whichever group they're closest to (tune later) |
+| About | **colours** | main + additional; each a shade (name + hex) and a colour group ("Blue"); detected from the photo, manual wins. Search "blue" matches the group; borderline shades go to whichever group they're closest to (tune later) |
 | About | pattern | solid, floral, stripes, plaid, graphic…; not on jewellery |
 | About | **materials** | like tags: one or more from the type's list, each with an optional percentage ("Cotton 55% · Polyester 45%"). Jewellery list: "looks like" tones (gold-tone, silver-tone, rose-gold-tone, bronze-tone), metals, stones & such (pearl, amber, enamel, glass…), other |
 | About | **length** | only on types that have one (no N/A); options per type |
