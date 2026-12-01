@@ -158,7 +158,8 @@ Fill in mode.
   "Save & next photo").
 - Review screen: the photo is processed while you look (background removed, straightened, colours found); type
   guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
-  length where relevant (amber dot when empty, never required), then **Origin**: where, when (today
+  length where relevant (amber dot when empty, never required), clusters (Main by default, add more), then
+  **Origin**: where, when (today
   filled in), price. Under More: front (closes by default), weather (autofilled where the type implies it), size, notes.
 - From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
 
