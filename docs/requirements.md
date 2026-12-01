@@ -27,13 +27,14 @@ Fill in mode.
   - **colours**: main + additional, each a specific shade (name + hex) and a general group ("Navies and Blues");
     detected from the masked photo, manual override wins. Search "blue" matches the group. Borderline shades
     (teal) go to whichever colour group they're closest to; tune the boundaries later.
-  - **materials**: like tags, one or more, each with an optional percentage ("Cotton 55% · Polyester 45%");
+  - **materials**: from a per-type list (garments: fibres; jewellery: metals, stones & such like pearl/amber/
+    enamel/glass, other), like tags, one or more, each with an optional percentage ("Cotton 55% · Polyester 45%");
     imported primary/secondary become two materials without percentages
   - pattern (solid, floral, stripes…)
   - **origin**: one **where** field: a shop (each shop is marked secondhand or new, so "secondhand" is
     derived, not entered; a shop can carry an optional location, e.g. the Goodwill on Main St, since thrifting is
     hyperlocal), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New when
-    the shop isn't known; purchase date (exact, or estimated to a month or a year: "Sep 2024", "2024"), cost →
+    the shop isn't known; purchase date (exact, estimated to a month or a year, or a range: "Sep 2024", "2024", "2014–2018"), cost →
     **cost per wear**
   - **weather**: Cold / Hot, blank = any weather (the default); coats and jackets autofill Cold, shorts Hot.
     Search `weather:cold`.
@@ -141,9 +142,12 @@ Fill in mode.
 ## Item detail (mockup 35)
 
 - **Tabs** (direction B): header with photo (Adjust), name, type · brand, times worn and last worn. Tabs:
-  - **Details**, in sections: About (type, brand, colours, pattern, material, size, weather), Origin (where,
-    when, price + cost per wear, de-emphasised), In your wardrobe (groups, To do, notes),
-    then imported extras folded, Retire at the bottom. A missing field shows one-tap chips + N/A in its row.
+  - **Details**, in sections: About (type, brand, colours, pattern, material, length, pockets on types that
+    have them), Origin (where, when, price + cost per wear, de-emphasised), In your wardrobe (groups, tags,
+    To do, notes), Other details (editable: "+ Add detail" adds one of the kept extra fields; list: open),
+    Retire at the bottom. Size and weather under More. A missing field shows amber-outlined chips in its row.
+  - Jewellery: material = metals + stones (imported Metal/Stone fill it); necklaces get necklace length
+    (choker, princess, matinee, opera); rings get size; no pattern (mockup 42).
   - **Worn**: wears by month, worn with (from outfits), outfits.
   - **Photos**.
 - Photo adjust: before/after, each step a switch (remove background, erase, straighten, brighten/white
@@ -194,7 +198,7 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Purchase price, `costValue`, purchase date | cost, purchase date |
 | Personal tag `pockets` | pockets: unrated |
 | Personal tags `condition:*`, `needs hemming`, `pilling` | To do flag, tag text as the note |
-| Personal tags `high school`, `college` | kept as tags (could also fill When as an estimate: open) |
+| Personal tags `high school`, `college` | When as a range: high school 2014–2018, college 2018–2022 |
 | Other personal tags, item occasions | tags |
 | Seasons | weather: Summer → Hot, Winter → Cold, else blank |
 | Condition "Needs Repair" | To do flag (other conditions dropped) |
