@@ -193,6 +193,8 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Source, Secondhand, personal tag `source:X` | where: the shop if tagged (marked secondhand per the flag), else Gift/Handmade/…, else Secondhand/New |
 | Purchase price, `costValue`, purchase date | cost, purchase date |
 | Personal tag `pockets` | pockets: unrated |
+| Personal tags `condition:*`, `needs hemming`, `pilling` | To do flag, tag text as the note |
+| Personal tags `high school`, `college` | kept as tags (could also fill When as an estimate: open) |
 | Other personal tags, item occasions | tags |
 | Seasons | weather: Summer → Hot, Winter → Cold, else blank |
 | Condition "Needs Repair" | To do flag (other conditions dropped) |
