@@ -144,10 +144,14 @@ Fill in mode.
 - **Tabs** (direction B): header with photo (Adjust), name, type · brand, times worn and last worn. Tabs:
   - **Details**, in sections: About (type, brand, colours, pattern, material, length, pockets on types that
     have them), Origin (where, when, price + cost per wear, de-emphasised), In your wardrobe (groups, tags,
-    To do, notes), Other details (editable: "+ Add detail" adds one of the kept extra fields; list: open),
+    To do, notes), Other details (editable chips, "+ Add detail"; kept fields, each only on types it fits: Cut (subtype),
+    Sleeves, Neckline, Details (embellishments, several), Fit (pants), Heel (shoes), Style (necklaces); the
+    rest of the imported extras are dropped; mockup 43),
     Retire at the bottom. Size and weather under More. A missing field shows amber-outlined chips in its row.
-  - Jewellery: material = metals + stones (imported Metal/Stone fill it); necklaces get necklace length
-    (choker, princess, matinee, opera); rings get size; no pattern (mockup 42).
+  - Jewellery: material = "looks like" tones (gold-tone, silver-tone, rose-gold-tone, bronze-tone) for when
+    the real metal doesn't matter, then metals, stones & such; imported Metal/Stone fill it. Necklaces get
+    necklace length (choker, princess, matinee, opera); a **pendant** (necklace style) has no length and a
+    Chain field (has one / needs one: worn on a chain item in the outfit). Rings get size. No pattern.
   - **Worn**: wears by month, worn with (from outfits), outfits.
   - **Photos**.
 - Photo adjust: before/after, each step a switch (remove background, erase, straighten, brighten/white
@@ -202,7 +206,9 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Other personal tags, item occasions | tags |
 | Seasons | weather: Summer → Hot, Winter → Cold, else blank |
 | Condition "Needs Repair" | To do flag (other conditions dropped) |
-| Notes (AI-written), sleeve length/type, neckline, style, embellishments, rare type-specific fields, product link | catch-all |
+| Sub-type, sleeve length, neckline, embellishments, fit, heel height, necklace style | Other details (Cut, Sleeves, Neckline, Details, Fit, Heel, Style); embellishment "Pockets" → Pockets |
+| Notes (AI-written), product link | catch-all |
+| Style, occasions, sleeve type, toe/heel/boot details, design details, condition | dropped (condition "Needs Repair" → To do) |
 | Resale value, service history, planned dates | dropped |
 | Wardrobes Main, Outdoor, Special purpose, Cozy jail, Fit issues jail, Purgatory | groups (sort Fit issues/Purgatory by hand later) |
 | Wardrobe Archive | retired, reason blank |
