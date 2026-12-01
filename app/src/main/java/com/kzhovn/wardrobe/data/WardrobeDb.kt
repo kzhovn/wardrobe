@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -39,6 +41,11 @@ interface WardrobeDao {
     @Query("SELECT * FROM outfits") fun outfits(): Flow<List<Outfit>>
     @Query("SELECT * FROM wears ORDER BY date") fun wears(): Flow<List<Wear>>
     @Query("SELECT COUNT(*) FROM items") suspend fun itemCount(): Int
+    @Query("SELECT * FROM item_groups ORDER BY position") fun groups(): Flow<List<Group>>
+    @Query("SELECT * FROM shops ORDER BY name") fun shops(): Flow<List<Shop>>
+
+    @Update suspend fun update(item: Item)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveShop(shop: Shop)
 
     @Insert suspend fun insertItems(items: List<Item>)
     @Insert suspend fun insertOutfits(outfits: List<Outfit>)

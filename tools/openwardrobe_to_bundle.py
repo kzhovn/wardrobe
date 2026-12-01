@@ -200,17 +200,18 @@ def main():
             details['heel'] = a['Heel Height']
 
         extra = {}
+        # The item's own sub-type ("Footwear Type": Casual Shoes), not toe / heel / jewellery types.
         for k in a:
-            if k.endswith(' Type') and k != 'Jewellery Type':
+            if k.endswith(' Type') and k not in ('Jewellery Type', 'Toe Type', 'Heel Type'):
                 extra['Kind'] = ', '.join(a[k])
-        for k in ('Neckline', 'Necklace Style'):
+        for k, label in (('Neckline', 'Neckline'), ('Necklace Style', 'Necklace')):
             if a.get(k):
-                extra[k] = ', '.join(a[k])
+                extra[label] = ', '.join(a[k])
         if a.get('Notes'):
-            extra['Imported description'] = a['Notes'][0]
+            extra['Imported'] = a['Notes'][0]
         link = next((x['value'] for x in det.get('actions') or [] if x['id'] == 'productLink'), None)
         if link:
-            extra['Product link'] = link
+            extra['Link'] = link
 
         seasons = set(a.get('Seasons', []))
         weather = 'hot' if seasons == {'Summer'} else 'cold' if seasons == {'Winter'} else AUTO_WEATHER.get(typ)
