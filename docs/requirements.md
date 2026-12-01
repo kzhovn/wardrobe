@@ -8,9 +8,9 @@ and my data always exportable. Separate repo, same stack as Raspberry (Kotlin, R
 **MVP: phone only.** No server, no cloud calls; everything on-device.
 
 **Later:** web app, sync server, cloud vision (items from a selfie), care-label OCR (MVP only if it tests well),
-"not worn recently", why-retired stats, To do → Raspberry tasks, packing lists from trips, warmth-aware ranking,
+"not worn recently", why-retired stats, To do → Raspberry tasks, packing lists from trips, weather-aware ranking,
 outfit planning, **indoor view** of an outfit (coat/jacket, gloves, hat, scarf taken off, layout re-run; mockup 12),
-hair styling, **tag photos** filling in as much as possible (brand, material, size) and making that easy in
+hair styling, **pattern detection** (solid vs patterned, then which pattern), **tag photos** filling in as much as possible (brand, material, size) and making that easy in
 Fill in mode.
 
 ## Items
@@ -25,14 +25,15 @@ Fill in mode.
   - **brand**: empty (not entered) / **N/A** (deliberately none) / a name
   - size: free text
   - **colours**: main + additional, each a specific shade (name + hex) and a general group ("Navies and Blues");
-    detected from the masked photo, manual override wins
+    detected from the masked photo, manual override wins. Search "blue" matches the group. Borderline shades
+    (teal) go to whichever group they cluster with; tune the boundaries later.
   - materials: primary + secondary
   - pattern (solid, floral, stripes…)
   - **source** (purchased, gift, inherited, handmade, swapped, borrowed), **secondhand** yes/no,
     where bought, purchase date (exact, or estimated to a month or a year: "Sep 2024", "2024"), cost →
     **cost per wear**
-  - **warmth** (name and values being reworked): blank by default; coats and jackets autofill the cold-weather
-    value, shorts the hot-weather one
+  - **weather**: Cold / Hot, blank = any weather (the default); coats and jackets autofill Cold, shorts Hot.
+    Search `weather:cold`.
   - **pockets**: good / meh / none / unrated; only on types that can have them
   - tags (free, `key:value` allowed)
   - **notes**: one free field, anything
@@ -177,7 +178,7 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Personal tag `source:X` | where bought |
 | Personal tag `pockets` | pockets: unrated |
 | Other personal tags, item occasions | tags |
-| Seasons | warmth: Summer → cool, Winter → warm, else neutral |
+| Seasons | weather: Summer → Hot, Winter → Cold, else blank |
 | Condition "Needs Repair" | To do flag (other conditions dropped) |
 | Notes (AI-written), sleeve length/type, neckline, style, embellishments, rare type-specific fields, product link | catch-all |
 | Resale value, service history, planned dates | dropped |
