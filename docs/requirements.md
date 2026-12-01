@@ -185,8 +185,10 @@ first of its slots that's open; dragging moves it to any slot.
 
 - Worn with (co-occurrence, ranked by lift so everyday shoes don't top everything; pairs seen together once are
   left out), cost per wear (muted, beside the price).
-- Interchangeable ("like this"): same type and main colour group, e.g. "any of my 4 blue jeans". In the editor a
-  row shows ⇄ n, and the picker that replaces it lists those first.
+- Interchangeable ("like this"), picked by hand on the item's Details ("Like this", + add from items that can go
+  in the same slot), e.g. "any of my 4 blue jeans". In the editor a row shows ⇄ n, and the picker that replaces
+  it lists those first.
+- Tapping a slot in the editor only ever offers items that can go in it, searching or not.
 - Groups & shops (from the group menu on the item list): reorder, rename, add, delete groups; shops' secondhand /
   new and locations. Renames carry through to the items; deleting keeps the items.
 

@@ -174,7 +174,8 @@ class MainActivity : ComponentActivity() {
                             val item = byId[s.itemId] ?: run { screen = Screen.List; return@Surface }
                             ItemDetailScreen(item, all, worn(item, outfits, wears, dates, byId), groups, shops, save,
                                 onSaveShop = { scope.launch { dao.saveShop(it) } }, onOpen = { screen = Screen.Detail(it.id, s) },
-                                onPhoto = { screen = Screen.ItemPhoto(item.id, s) })
+                                onPhoto = { screen = Screen.ItemPhoto(item.id, s) },
+                                onSaveMany = { scope.launch { dao.updateItems(it) } })
                         }
                         is Screen.FillIn -> {
                             BackHandler { screen = Screen.List }

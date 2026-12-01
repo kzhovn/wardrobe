@@ -1,11 +1,13 @@
 package com.kzhovn.wardrobe
 
-import com.kzhovn.wardrobe.data.Colour
 import com.kzhovn.wardrobe.data.Item
 import com.kzhovn.wardrobe.data.Outfit
 import com.kzhovn.wardrobe.data.OutfitItem
 import com.kzhovn.wardrobe.data.Wear
 import com.kzhovn.wardrobe.model.costPerWear
+import com.kzhovn.wardrobe.model.canSwap
+import com.kzhovn.wardrobe.model.joinLikeThis
+import com.kzhovn.wardrobe.model.leaveLikeThis
 import com.kzhovn.wardrobe.model.likeThis
 import com.kzhovn.wardrobe.model.wornWith
 import org.junit.Assert.assertEquals
@@ -28,9 +30,17 @@ class InsightsTest {
         assertNull(costPerWear(20.0, 0)); assertNull(costPerWear(null, 3))
     }
 
-    @Test fun interchangeableIsSameTypeAndColour() {
-        fun jeans(id: String, group: String) = Item(id = id, name = id, type = "pants", colours = listOf(Colour(group)))
-        val all = listOf(jeans("a", "Blue"), jeans("b", "Blue"), jeans("c", "Black"), jeans("d", "Blue").copy(retiredOn = "2025"))
-        assertEquals(listOf("b"), likeThis(all[0], all).map { it.id })
+    @Test fun likeThisIsPickedByHand() {
+        fun item(id: String, type: String = "pants") = Item(id = id, name = id, type = type)
+        var all = listOf(item("a"), item("b"), item("c"), item("tee", "shirts"))
+        fun apply(changed: List<Item>) { all = all.map { i -> changed.firstOrNull { it.id == i.id } ?: i } }
+        assertEquals(false, canSwap(all[0], all[3]))
+        apply(joinLikeThis(all[0], all[1], all) { "g" })
+        apply(joinLikeThis(all[2], all[0], all) { "h" })      // c joins a's group
+        assertEquals(listOf("b", "c"), likeThis(all[0], all).map { it.id })
+        apply(leaveLikeThis(all[1], all))
+        assertEquals(listOf("c"), likeThis(all[0], all).map { it.id })
+        apply(leaveLikeThis(all[2], all))                     // a is alone, so its group goes too
+        assertEquals(listOf(null, null, null), all.take(3).map { it.swap })
     }
 }

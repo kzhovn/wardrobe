@@ -51,6 +51,8 @@ data class Item(
     val retireReason: String? = null,
     /** Wears counted by hand, on top of the ones from outfits. */
     val extraWears: Int = 0,
+    /** Items that can stand in for each other ("any of my blue jeans") share this id; picked by hand. */
+    val swap: String? = null,
 )
 
 @Serializable

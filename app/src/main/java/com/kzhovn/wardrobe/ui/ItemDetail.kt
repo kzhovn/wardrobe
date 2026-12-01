@@ -70,6 +70,7 @@ class Worn(val dates: List<String>, val outfits: List<Pair<String, Outfit>>, val
 fun ItemDetailScreen(
     item: Item, all: List<Item>, worn: Worn, groups: List<Group>, shops: List<Shop>,
     onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onOpen: (Item) -> Unit, onPhoto: () -> Unit,
+    onSaveMany: (List<Item>) -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(Color.White)) {
@@ -84,7 +85,7 @@ fun ItemDetailScreen(
         // Each tab starts at its own top.
         androidx.compose.runtime.key(tab) { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             when (tab) {
-                0 -> Details(item, all, groups, shops, onSave, onSaveShop, timesWorn = worn.dates.size + item.extraWears)
+                0 -> Details(item, all, groups, shops, onSave, onSaveShop, timesWorn = worn.dates.size + item.extraWears, onSaveMany = onSaveMany)
                 1 -> WornTab(worn, onOpen)
                 else -> item.photos.forEach { p ->
                     ItemPhoto(item, Modifier.fillMaxWidth().aspectRatio(1f).padding(vertical = 8.dp), photo = p.file)
@@ -117,7 +118,7 @@ private enum class Editing { NAME, TYPE, BRAND, COLOUR, MATERIAL_ADD, WHERE, WHE
 
 @Composable
 fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>, onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, only: Set<Missing>? = null,
-            isNew: Boolean = false, onPhoto: () -> Unit = {}, timesWorn: Int = 0) {
+            isNew: Boolean = false, onPhoto: () -> Unit = {}, timesWorn: Int = 0, onSaveMany: ((List<Item>) -> Unit)? = null) {
     val type = Types[item.type]
     val missing = item.missing()
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -216,6 +217,22 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
             item.tags.forEach { t -> Chip("$t ✕") { save { it.copy(tags = it.tags - t) } } }
             Chip("+ add") { editing = Editing.TAG }
         }
+    }
+    // Interchangeable: picked by hand from items that can go in the same slot.
+    if (onSaveMany != null) {
+        var picking by remember { mutableStateOf(false) }
+        FieldRow("Like this") {
+            Chips {
+                com.kzhovn.wardrobe.model.likeThis(item, all).forEach { o ->
+                    Chip("⇄ ${o.name} ✕") { onSaveMany(com.kzhovn.wardrobe.model.leaveLikeThis(o, all)) }
+                }
+                Chip("+ add") { picking = true }
+            }
+        }
+        if (picking) ItemPickDialog("Can stand in for ${item.name}",
+            all.filter { it.retiredOn == null && com.kzhovn.wardrobe.model.canSwap(item, it) && (item.swap == null || it.swap != item.swap) },
+            { o -> onSaveMany(com.kzhovn.wardrobe.model.joinLikeThis(item, o, all) { java.util.UUID.randomUUID().toString() }); picking = false },
+            { picking = false })
     }
     FieldRow("To do") { Chips { Chip(if (item.todo) "To do ✓" else "To do", selected = item.todo) { save { it.copy(todo = !it.todo) } } } }
     FieldRow("Notes", { editing = Editing.NOTES }) { if (item.notes.isEmpty()) EmptyValue(false) else Text(item.notes) }

@@ -22,7 +22,23 @@ fun wornWith(itemId: String, outfits: List<Outfit>, wears: List<Wear>): List<Pai
 /** The price spread over the times worn, once it's been worn. */
 fun costPerWear(price: Double?, timesWorn: Int): Double? = if (price == null || timesWorn == 0) null else price / timesWorn
 
-/** Interchangeable with [item]: the same type in the same main colour group ("any of my 4 blue jeans"). */
-fun likeThis(item: Item, all: List<Item>): List<Item> = all.filter {
-    it.id != item.id && !it.retired && it.type == item.type && it.colours.firstOrNull()?.group == item.colours.firstOrNull()?.group
+/** The items that can stand in for [item]: the ones you've put in its "like this" group. */
+fun likeThis(item: Item, all: List<Item>): List<Item> =
+    if (item.swap == null) emptyList() else all.filter { it.id != item.id && !it.retired && it.swap == item.swap }
+
+/** Only items that can go in the same slot can stand in for each other. */
+fun canSwap(a: Item, b: Item): Boolean = a.id != b.id &&
+    (Types[a.type]?.slots.orEmpty() intersect Types[b.type]?.slots.orEmpty().toSet()).isNotEmpty()
+
+/** Adds [other] (and anything already like it) to [item]'s group; returns the items that changed. */
+fun joinLikeThis(item: Item, other: Item, all: List<Item>, newId: () -> String): List<Item> {
+    val id = item.swap ?: other.swap ?: newId()
+    val members = listOf(item, other) + all.filter { other.swap != null && it.swap == other.swap }
+    return members.distinctBy { it.id }.filter { it.swap != id }.map { it.copy(swap = id) }
+}
+
+/** Takes [other] out of its group; a group left with one item goes. Returns the items that changed. */
+fun leaveLikeThis(other: Item, all: List<Item>): List<Item> {
+    val rest = all.filter { it.id != other.id && other.swap != null && it.swap == other.swap }
+    return listOf(other.copy(swap = null)) + if (rest.size == 1) listOf(rest.single().copy(swap = null)) else emptyList()
 }

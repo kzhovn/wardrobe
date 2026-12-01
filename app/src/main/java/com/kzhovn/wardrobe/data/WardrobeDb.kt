@@ -62,7 +62,11 @@ interface WardrobeDao {
     @Insert suspend fun insertGroups(groups: List<Group>)
 }
 
-@Database(entities = [Item::class, Outfit::class, Wear::class, Shop::class, Group::class], version = 1)
+val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) = db.execSQL("ALTER TABLE items ADD COLUMN swap TEXT")
+}
+
+@Database(entities = [Item::class, Outfit::class, Wear::class, Shop::class, Group::class], version = 2)
 @TypeConverters(Converters::class)
 abstract class WardrobeDb : RoomDatabase() {
     abstract fun dao(): WardrobeDao
@@ -72,6 +76,7 @@ abstract class WardrobeDb : RoomDatabase() {
 
         fun get(context: Context): WardrobeDb = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, WardrobeDb::class.java, "wardrobe.db")
+                .addMigrations(MIGRATION_1_2)
                 .build().also { instance = it }
         }
     }

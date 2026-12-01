@@ -247,11 +247,12 @@ private fun Picker(
     val candidates = items.filter { !it.retired && it.id !in taken && (group == null || group in it.groups) && search.matches(it) }
     val forSlot = (picking as? Picking.ForSlot)?.slot
         ?: (picking as? Picking.Replacing)?.let { r -> Slot.valueOf(outfit.items.first { it.itemId == r.itemId }.slot) }
-    // Interchangeable with the item being replaced (same type and colour) come first.
+    // The ones you've marked as able to stand in for the item being replaced come first.
     val like = (picking as? Picking.Replacing)?.let { r -> byId[r.itemId] }?.takeIf { query.isEmpty() }
         ?.let { old -> com.kzhovn.wardrobe.model.likeThis(old, candidates).toSet() }.orEmpty()
     val (first, rest) = when {
-        forSlot != null && query.isEmpty() -> candidates.partition { forSlot in (Types[it.type]?.slots ?: emptyList()) }.let { it.first to emptyList() }
+        // A slot only ever offers what can go there, searching or not.
+        forSlot != null -> candidates.filter { forSlot in (Types[it.type]?.slots ?: emptyList()) } to emptyList()
         picking == Picking.Anything -> candidates.partition { outfit.hasOpenSlot(it) }
         else -> candidates to emptyList()
     }

@@ -61,7 +61,8 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 - Interchangeable groups, cost per wear, worn-with ranking by lift.
 - Groups management, shops (secondhand/new, locations), length triage for the 10 imported garments.
 - Visual style pass against mockups 27 and 40; accessibility check (contrast of the quiet amber).
-- **Built 2026-12-01** (not yet checked on the phone): lift, cost per wear, ⇄ like this, groups & shops screen;
+- **Built 2026-12-01** (not yet checked on the phone): lift, cost per wear, ⇄ like this (picked by hand; Room v2), groups &
+  shops screen;
   length triage is Fill in's. Contrast check skipped (by request). Visual pass still to do with the phone.
 
 ## Open questions to settle while building
