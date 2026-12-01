@@ -195,7 +195,7 @@ Exported 2026-11-30 to `~/Downloads/openwardrobe-export/` (`data.json`; `images/
 
 | OpenWardrobe | Becomes |
 |---|---|
-| Category (+ Jewellery type for jewellery) | type: Tops → Shirts; Sweaters, Cardigans, Coats, Pants, Skirts, Shorts, Dresses, Hats, Bags, Belts, Scarves as is; Jackets + Vests → Jackets; Activewear + Swimwear → their real type (Shirts, Pants, Shorts…) in an "Active" group; Footwear → Shoes; Hosiery → Socks & tights; Necklaces / Rings / Bracelets; Brooches → Other; Hair Accessories → Hair; Other Accessories → Gloves |
+| Category (+ Jewellery type for jewellery) | type: Tops → Shirts; Sweaters, Cardigans, Coats, Pants, Skirts, Shorts, Dresses, Hats, Bags, Belts, Scarves as is; Jackets + Vests → Jackets; Activewear + Swimwear → their real type (Shirts, Pants, Shorts…; the one-piece swimsuit and bikini top → Shirts, bikini bottoms → Shorts) in an "Active" group; Footwear → Shoes; Hosiery → Socks & tights; Necklaces / Rings / Bracelets; Brooches → Other; Hair Accessories → Hair; Other Accessories → Gloves |
 | Title, size, pattern | same |
 | Brand (incl. "N/A") | brand, N/A kept |
 | Main / additional colour (group + shade + hex) | colours |
