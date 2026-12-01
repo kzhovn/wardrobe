@@ -84,7 +84,7 @@ private val QUICK = listOf(TypeFilter.OfSection(Section.TOPS), TypeFilter.OfType
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>, onOpen: (Item) -> Unit, onFillIn: (List<Item>) -> Unit,
-                   onAdd: () -> Unit) {
+                   onAdd: () -> Unit, onLists: () -> Unit) {
     var query by state::query
     var group by state::group
     var filter by state::filter
@@ -115,6 +115,7 @@ fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>,
                     (groups.map { it.name } + listOf<String?>(null)).forEach { g ->
                         DropdownMenuItem(text = { Text(g ?: "All groups") }, onClick = { group = g; groupMenu = false })
                     }
+                    DropdownMenuItem(text = { Text("Edit groups & shops…", color = Palette.accent) }, onClick = { groupMenu = false; onLists() })
                 }
             }
             Text("+", color = Palette.accent, fontSize = 24.sp, modifier = Modifier.clickable(onClick = onAdd).padding(start = 16.dp, end = 4.dp))

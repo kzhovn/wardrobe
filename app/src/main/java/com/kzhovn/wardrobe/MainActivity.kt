@@ -50,6 +50,9 @@ import com.kzhovn.wardrobe.ui.WardrobeTheme
 import com.kzhovn.wardrobe.ui.Worn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.kzhovn.wardrobe.data.deleteGroup
+import com.kzhovn.wardrobe.data.renameGroup
+import com.kzhovn.wardrobe.data.renameShop
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -65,6 +68,7 @@ private sealed interface Screen {
     /** New items to review: photos (null for one typed by name). */
     data class Review(val photos: kotlin.collections.List<String?>, val index: Int, val typed: String? = null) : Screen
     data class ItemPhoto(val itemId: String, val back: Screen) : Screen
+    data object Lists : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -103,7 +107,7 @@ class MainActivity : ComponentActivity() {
                                     onWearAgain = { o, d -> scope.launch { dao.insertWear(Wear(outfitId = o.id, date = d.toString())) } },
                                     onRemove = { w -> scope.launch { dao.deleteWear(w) } })
                                 else ItemListScreen(listState, all, groups, onOpen = { screen = Screen.Detail(it.id, Screen.List) },
-                                    onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) }, onAdd = { adding = true })
+                                    onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) }, onAdd = { adding = true }, onLists = { screen = Screen.Lists })
                             }
                             if (adding) com.kzhovn.wardrobe.ui.AddMenu(
                                 onCamera = { adding = false; screen = Screen.Camera },
@@ -142,6 +146,18 @@ class MainActivity : ComponentActivity() {
                             val item = byId[s.itemId] ?: run { screen = s.back; return@Surface }
                             com.kzhovn.wardrobe.ui.ItemPhotoScreen(item, save) { screen = s.back }
                         }
+                        Screen.Lists -> {
+                            BackHandler { screen = Screen.List }
+                            val db = WardrobeDb.get(this@MainActivity)
+                            com.kzhovn.wardrobe.ui.ListsScreen(groups, shops, all, com.kzhovn.wardrobe.ui.ListEdits(
+                                saveGroups = { g -> scope.launch { dao.saveGroups(g) } },
+                                renameGroup = { g, name -> scope.launch { db.renameGroup(g, name) }; if (listState.group == g.name) listState.group = name },
+                                deleteGroup = { g -> scope.launch { db.deleteGroup(g) }; if (listState.group == g.name) listState.group = null },
+                                saveShop = { s -> scope.launch { dao.saveShop(s) } },
+                                renameShop = { s, name -> scope.launch { db.renameShop(s, name) } },
+                                deleteShop = { s -> scope.launch { dao.deleteShop(s) } },
+                            ), onBack = { screen = Screen.List })
+                        }
                         is Screen.Full -> {
                             BackHandler { screen = Screen.Log }
                             val sorted = remember(wears) { wears.sortedWith(compareBy({ it.date }, { it.id })) }
@@ -179,9 +195,7 @@ class MainActivity : ComponentActivity() {
                      dates: Map<String, List<String>>, byId: Map<String, Item>): Worn {
         val mine = outfits.filter { o -> o.items.any { it.itemId == item.id } }.associateBy { it.id }
         val worn = wears.filter { it.outfitId in mine }.sortedByDescending { it.date }
-        val with = worn.flatMap { w -> mine.getValue(w.outfitId).items.map { it.itemId } }
-            .filter { it != item.id }.groupingBy { it }.eachCount().entries
-            .sortedByDescending { it.value }.mapNotNull { (id, n) -> byId[id]?.let { it to n } }
+        val with = com.kzhovn.wardrobe.model.wornWith(item.id, outfits, wears).mapNotNull { (id, n) -> byId[id]?.let { it to n } }
         return Worn(dates[item.id].orEmpty(), worn.map { it.date to mine.getValue(it.outfitId) }, with)
     }
 

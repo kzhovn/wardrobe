@@ -183,8 +183,12 @@ first of its slots that's open; dragging moves it to any slot.
 
 ## Insights
 
-- Worn with (co-occurrence, ranked by lift so everyday shoes don't top everything), cost per wear.
-- Interchangeable groups: same slot + type (+ similar colour), e.g. "any of my 4 jeans".
+- Worn with (co-occurrence, ranked by lift so everyday shoes don't top everything; pairs seen together once are
+  left out), cost per wear (muted, beside the price).
+- Interchangeable ("like this"): same type and main colour group, e.g. "any of my 4 blue jeans". In the editor a
+  row shows ⇄ n, and the picker that replaces it lists those first.
+- Groups & shops (from the group menu on the item list): reorder, rename, add, delete groups; shops' secondhand /
+  new and locations. Renames carry through to the items; deleting keeps the items.
 
 ## Visual style
 

@@ -84,7 +84,7 @@ fun ItemDetailScreen(
         // Each tab starts at its own top.
         androidx.compose.runtime.key(tab) { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             when (tab) {
-                0 -> Details(item, all, groups, shops, onSave, onSaveShop)
+                0 -> Details(item, all, groups, shops, onSave, onSaveShop, timesWorn = worn.dates.size + item.extraWears)
                 1 -> WornTab(worn, onOpen)
                 else -> item.photos.forEach { p ->
                     ItemPhoto(item, Modifier.fillMaxWidth().aspectRatio(1f).padding(vertical = 8.dp), photo = p.file)
@@ -117,7 +117,7 @@ private enum class Editing { NAME, TYPE, BRAND, COLOUR, MATERIAL_ADD, WHERE, WHE
 
 @Composable
 fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>, onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, only: Set<Missing>? = null,
-            isNew: Boolean = false, onPhoto: () -> Unit = {}) {
+            isNew: Boolean = false, onPhoto: () -> Unit = {}, timesWorn: Int = 0) {
     val type = Types[item.type]
     val missing = item.missing()
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -196,7 +196,11 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
     }
     FieldRow("When", { editing = Editing.WHEN }) { formatWhen(item.whenFrom, item.whenTo)?.let { Text(it) } ?: EmptyValue(false) }
     FieldRow("Price", { editing = Editing.PRICE }) {
-        if (item.price == null) EmptyValue(false) else Text("$%.2f".format(item.price))
+        if (item.price == null) EmptyValue(false)
+        else Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("$%.2f".format(item.price))
+            com.kzhovn.wardrobe.model.costPerWear(item.price, timesWorn)?.let { Text("  $%.2f per wear".format(it), color = Palette.mute, fontSize = 11.sp) }
+        }
     }
 
     SectionTitle("In your wardrobe")

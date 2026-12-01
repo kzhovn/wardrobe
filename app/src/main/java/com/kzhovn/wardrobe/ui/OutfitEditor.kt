@@ -214,6 +214,9 @@ private fun SlotRow(
                         .clickable { onItem(item.id) }, verticalAlignment = Alignment.CenterVertically) {
                         ItemPhoto(item, Modifier.size(40.dp))
                         Text(item.name, fontSize = 13.5.sp, modifier = Modifier.padding(start = 10.dp))
+                        // ⇄ n: how many others could stand in for it.
+                        val n = com.kzhovn.wardrobe.model.likeThis(item, byId.values.toList()).size
+                        if (n > 0) Text("  ⇄ $n", style = Label.copy(color = Palette.accent))
                     }
                 }
                 ghosts.forEach { item ->
@@ -244,6 +247,9 @@ private fun Picker(
     val candidates = items.filter { !it.retired && it.id !in taken && (group == null || group in it.groups) && search.matches(it) }
     val forSlot = (picking as? Picking.ForSlot)?.slot
         ?: (picking as? Picking.Replacing)?.let { r -> Slot.valueOf(outfit.items.first { it.itemId == r.itemId }.slot) }
+    // Interchangeable with the item being replaced (same type and colour) come first.
+    val like = (picking as? Picking.Replacing)?.let { r -> byId[r.itemId] }?.takeIf { query.isEmpty() }
+        ?.let { old -> com.kzhovn.wardrobe.model.likeThis(old, candidates).toSet() }.orEmpty()
     val (first, rest) = when {
         forSlot != null && query.isEmpty() -> candidates.partition { forSlot in (Types[it.type]?.slots ?: emptyList()) }.let { it.first to emptyList() }
         picking == Picking.Anything -> candidates.partition { outfit.hasOpenSlot(it) }
@@ -276,7 +282,12 @@ private fun Picker(
         }
         Spacer(Modifier.height(8.dp))
         LazyVerticalGrid(GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(first, key = { it.id }) { PickTile(it) { onChoose(it, alongside) } }
+            if (like.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) { Text("⇄ LIKE THIS", style = Label) }
+                items(like.toList(), key = { "l" + it.id }) { PickTile(it) { onChoose(it, alongside) } }
+                item(span = { GridItemSpan(maxLineSpan) }) { Text("EVERYTHING ELSE", style = Label, modifier = Modifier.padding(top = 10.dp)) }
+            }
+            items(first.filter { it !in like }, key = { it.id }) { PickTile(it) { onChoose(it, alongside) } }
             if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("SLOT ALREADY FILLED", style = Label, modifier = Modifier.padding(top = 10.dp)) }
             items(rest, key = { "r" + it.id }) { Box(Modifier.alpha(0.45f)) { PickTile(it) { onChoose(it, alongside) } } }
         }

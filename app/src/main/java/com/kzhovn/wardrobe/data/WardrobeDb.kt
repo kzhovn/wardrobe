@@ -52,6 +52,10 @@ interface WardrobeDao {
     @Delete suspend fun deleteWear(wear: Wear)
 
     @Insert suspend fun insertItems(items: List<Item>)
+    @Update suspend fun updateItems(items: List<Item>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveGroups(groups: List<Group>)
+    @Delete suspend fun deleteGroup(group: Group)
+    @Delete suspend fun deleteShop(shop: Shop)
     @Insert suspend fun insertOutfits(outfits: List<Outfit>)
     @Insert suspend fun insertWears(wears: List<Wear>)
     @Insert suspend fun insertShops(shops: List<Shop>)
