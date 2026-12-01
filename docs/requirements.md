@@ -43,8 +43,9 @@ Fill in mode.
   - **catch-all**: imported fields we don't model (sleeve length, neckline, style, embellishments, AI notes…),
     shown read-only, editable/deletable
 - **Complete** (never mandatory): an item is marked incomplete until each of these has a value (brand and
-  material can also be an explicit N/A; length and closes can't, they only appear on types that have them): brand, material, colour (autofilled), length (dresses, skirts, trousers, coats, jackets, cardigans),
-  closes (cardigans, jackets, coats, vests; a guess from the name counts), photo with background removed.
+  material can also be an explicit N/A; length and front can't, they only appear on types that have them): brand, material, colour (autofilled), length (dresses, skirts, trousers, coats, jackets, cardigans),
+  front closes / open (cardigans, jackets, coats, vests; a guess from the name counts), photo with background
+  removed.
   Not part of it: pockets, size, source, cost, dates. Shown as a dot; `incomplete` search filter; **Fill in**
   mode steps through incomplete items showing only the missing fields as one-tap chips + N/A.
 - Times worn: from wear log + manual increments.
@@ -97,8 +98,8 @@ Fill in mode.
   weather-dependent, so never required), **scarf as a shawl**, **pin on a chosen item** (default outermost
   layer), "worn over" = tuck (swim shorts over a one-piece). Sleeves rolled: label only. Hair: later.
   Set at the top of the sheet that opens when you tap the item (same tap as replace), with a live collage;
-  only items with something to style show it. "Buttoned" needs the item's **closes** field (buttons / zip /
-  none; guessed from the name).
+  only items with something to style show it. "Buttoned" needs the item's **front** field (closes / open,
+  no closure type; guessed from the name).
 - Item picker shows the **Main** cluster by default, switchable to any other cluster.
 
 ## Visual style (in progress)
@@ -156,7 +157,7 @@ Fill in mode.
   "Save & next photo").
 - Review screen: the photo is processed while you look (background removed, straightened, colours found); type
   guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
-  length/closes where relevant (amber dot when empty, never required), then **Origin**: where, when (today
+  length/front where relevant (amber dot when empty, never required), then **Origin**: where, when (today
   filled in), price. Under More: weather (autofilled where the type implies it), size, notes.
 - From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
 
