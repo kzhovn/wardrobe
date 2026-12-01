@@ -29,8 +29,10 @@ Fill in mode.
   - materials: primary + secondary
   - pattern (solid, floral, stripes…)
   - **source** (purchased, gift, inherited, handmade, swapped, borrowed), **secondhand** yes/no,
-    where bought, purchase date, cost → **cost per wear**
-  - **warmth**: warm / neutral (default) / cool, optional
+    where bought, purchase date (exact, or estimated to a month or a year: "Sep 2024", "2024"), cost →
+    **cost per wear**
+  - **warmth** (name and values being reworked): blank by default; coats and jackets autofill the cold-weather
+    value, shorts the hot-weather one
   - **pockets**: good / meh / none / unrated; only on types that can have them
   - tags (free, `key:value` allowed)
   - **notes**: one free field, anything
