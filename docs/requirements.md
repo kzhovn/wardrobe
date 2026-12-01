@@ -10,7 +10,7 @@ Build order: `docs/build-plan.md`. Mockups: `docs/mockups/` (numbers below refer
 
 **MVP: phone only.** No server, no cloud calls; everything on-device.
 
-**Later:** web app, sync server, widget (log today's outfit in one tap), cloud vision (items from a selfie),
+**Later:** export (zip of JSON + photos, in the import bundle's format), web app, sync server, widget (log today's outfit in one tap), cloud vision (items from a selfie),
 tag photos filling in brand/material/size (and making that easy in Fill in mode), pattern detection (solid vs
 patterned, then which pattern), "not worn recently", why-retired stats, To do → Raspberry tasks, packing lists
 from trips, weather-aware ranking, outfit planning, indoor view of an outfit (coat, gloves, hat, scarf taken
@@ -183,10 +183,6 @@ first of its slots that's open; dragging moves it to any slot.
 - Rounded soft fills, solid hairlines, no dotted lines except the Adjust selection. IBM Plex Mono for dates,
   labels and buttons; Work Sans for names and values. Narrow label column.
 - Ruled out: Raspberry's palette, dark mode, calendar tinted by outfit colour, cubbies, the mannequin.
-
-## Export
-
-Zip of JSON + photos, any time; the documented format is also the backup and the import path.
 
 ## OpenWardrobe import (one-off)
 

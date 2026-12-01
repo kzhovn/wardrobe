@@ -13,14 +13,15 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 
 ## Steps
 
-### 1 · Data model, export format, import
-- Room schema for items, photos, types, groups, outfits, outfit items (slot, stack order, styling, manual
-  position), wear entries, shops.
-- The export format (zip of JSON + photos), with a written spec; app-side export and import.
-- A one-off converter (script, runs on the desktop) from the OpenWardrobe export to that format, following the
+### 1 · Data model and import
+- Room schema for items, photos, groups, outfits, outfit items (slot, stack order, styling, manual position),
+  wear entries, shops.
+- A bundle format (JSON + photos, written down in `docs/bundle.md`) and an in-app import from it. Export
+  (later) will write the same format.
+- A one-off converter (script, runs on the desktop) from the OpenWardrobe export to a bundle, following the
   import table. Check: counts match (277 items minus dropped, 100 outfits, 55+ wear entries), spot-check 20
   items by hand.
-- Done when: the phone holds all my data and can export it again unchanged.
+- Done when: the phone holds all my data.
 
 ### 2 · Item list and item detail (read-mostly)
 - Three-across grid, search box with filters, group switcher, type chips + type sheet.
