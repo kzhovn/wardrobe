@@ -148,7 +148,7 @@ first of its slots that's open; dragging moves it to any slot.
   `todo`, `incomplete`, `brand:madewell`, `group:cozy`, `pockets:good`. Narrows in place; covers "do I already
   own…".
 - Group as "MAIN ▾" in the header. Type chips: "All ▾" + a few common types; "All ▾" opens the type sheet:
-  All, then section headings that are filters themselves (Tops, Outerwear, Bottoms, Dresses, Activewear, Shoes &
+  All, then section headings that are filters themselves (Tops, Outerwear, Bottoms, Dresses, Shoes &
   socks, Jewellery, Accessories) with their types under them, counts, packed into two columns (33).
 - Say "pants", never "trousers".
 
