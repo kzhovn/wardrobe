@@ -60,6 +60,7 @@ import com.kzhovn.wardrobe.model.Search
 import com.kzhovn.wardrobe.model.Slot
 import com.kzhovn.wardrobe.model.Types
 import com.kzhovn.wardrobe.model.add
+import com.kzhovn.wardrobe.model.coversLegs
 import com.kzhovn.wardrobe.model.hasOpenSlot
 import com.kzhovn.wardrobe.model.inSlot
 import com.kzhovn.wardrobe.model.move
@@ -155,7 +156,8 @@ fun OutfitEditorScreen(
                     }
                     picking = null
                 },
-                onRemove = { id -> outfit = outfit.remove(id); picking = null })
+                onRemove = { id -> outfit = outfit.remove(id); picking = null },
+                onStyle = { id, styling -> outfit = outfit.copy(items = outfit.items.map { if (it.itemId == id) it.copy(styling = styling) else it }) })
         }
     }
 }
@@ -232,7 +234,7 @@ private fun SlotRow(
 @Composable
 private fun Picker(
     picking: Picking, outfit: Outfit, items: List<Item>, groups: List<Group>, byId: Map<String, Item>,
-    onChoose: (Item, Boolean) -> Unit, onRemove: (String) -> Unit,
+    onChoose: (Item, Boolean) -> Unit, onRemove: (String) -> Unit, onStyle: (String, Map<String, String>) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf(groups.firstOrNull()?.name) }
@@ -248,9 +250,11 @@ private fun Picker(
         else -> candidates to emptyList()
     }
 
-    Column(Modifier.padding(horizontal = 14.dp).fillMaxHeight(0.85f)) {
+    // Replacing leaves the collage showing above, so styling shows live.
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxHeight(if (picking is Picking.Replacing) 0.6f else 0.85f)) {
         (picking as? Picking.Replacing)?.let { r ->
             val old = byId[r.itemId]
+            Styling(outfit, r.itemId, byId) { onStyle(r.itemId, it) }
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.fill).padding(3.dp)) {
                 listOf(false, true).forEach { a ->
                     Text(if (a) "Add alongside" else "Replace ${old?.name ?: ""}", fontSize = 12.5.sp, maxLines = 1, textAlign = TextAlign.Center,
@@ -285,3 +289,32 @@ private fun PickTile(item: Item, onClick: () -> Unit) = Column(Modifier.clickabl
     Text(item.name, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
 }
 
+
+/**
+ * How an item is worn, for the collage: pants or skirt tucked, a layer buttoned, a scarf as a shawl, a pin on
+ * which item. Only what applies to this item shows; nothing is required.
+ */
+@Composable
+private fun Styling(outfit: Outfit, itemId: String, byId: Map<String, Item>, onChange: (Map<String, String>) -> Unit) {
+    val oi = outfit.items.first { it.itemId == itemId }
+    val item = byId[itemId] ?: return
+    val slot = Slot.valueOf(oi.slot)
+    @Composable fun choice(label: String, key: String, options: List<Pair<String?, String>>) = FieldRow(label) {
+        Chips { options.forEach { (value, text) -> Chip(text, selected = oi.styling[key] == value) { onChange(if (value == null) oi.styling - key else oi.styling + (key to value)) } } }
+    }
+    when {
+        slot == Slot.LEGS && item.type != "socks_tights" -> {
+            val overDress = outfit.coversLegs(byId)
+            val mid = outfit.inSlot(Slot.TORSO_MID).any { byId[it.itemId]?.type !in setOf("jackets", "scarves") }
+            if (overDress) choice("Worn", "tuck", listOf(null to "Under", "1" to "Over the top"))
+            else choice("Tucked", "tuck", listOf(null to "No", "1" to "Into top") + if (mid) listOf("2" to "Into top + mid") else emptyList())
+        }
+        Types[item.type]?.front == true && slot != Slot.TORSO_BASE && item.front != "open" ->
+            choice("Front", "worn", listOf(null to "Open", "buttoned" to "Buttoned"))
+        item.type == "scarves" -> choice("Worn", "as", listOf(null to "Scarf", "shawl" to "Shawl"))
+        slot == Slot.PIN -> {
+            val hosts = outfit.items.filter { Slot.valueOf(it.slot) in MAIN_ROWS }.mapNotNull { byId[it.itemId] }
+            if (hosts.isNotEmpty()) choice("Pin on", "on", listOf<Pair<String?, String>>(null to "Outermost") + hosts.map { it.id to it.name })
+        }
+    }
+}

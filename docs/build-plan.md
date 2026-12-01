@@ -42,7 +42,9 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 - Unit tests: the outfits from mockups 05–12 as fixtures, asserting the hard rules (nothing over 80% covered,
   bags not above the shoulders, shoes position by legs length) rather than exact pixels.
 - Styling sheet (tucked, buttoned, shawl, pin on); full screen + Adjust (manual overrides on top of auto).
-- Done when: new outfits lay themselves out acceptably without touching them.
+- Done when: new outfits lay themselves out acceptably without touching them. **Built 2026-11-30**: `model/Layout.kt`
+  (pure, tested in `LayoutTest`), photo shapes measured on the phone and kept in `metrics.txt`; imported and
+  hand-placed outfits keep their positions (stored as % of the box, so they stretch with its shape).
 
 ### 5 · Adding items
 - + menu, CameraX burst, gallery multi-pick, review screen, name parsing (brand list + type words).

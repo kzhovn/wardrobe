@@ -59,7 +59,8 @@ private sealed interface Screen {
     data class Detail(val itemId: String, val back: Screen) : Screen
     data class FillIn(val queue: kotlin.collections.List<String>, val index: Int) : Screen
     /** [isNew]: the outfit doesn't exist yet; saving it also logs it on [date]. */
-    data class Editor(val outfit: Outfit, val date: LocalDate, val isNew: Boolean) : Screen
+    data class Editor(val outfit: Outfit, val date: LocalDate, val isNew: Boolean, val back: Screen = Log) : Screen
+    data class Full(val wearId: Long) : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -92,7 +93,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Log, Screen.List -> Column(Modifier.fillMaxSize()) {
                             Box(Modifier.weight(1f)) {
                                 if (s == Screen.Log) OutfitLogScreen(outfitsById, wears, byId, day, { day = it },
-                                    onEdit = { o, d -> screen = Screen.Editor(o, d, isNew = false) },
+                                    onFull = { screen = Screen.Full(it.id) },
                                     onNew = { d -> screen = Screen.Editor(Outfit(UUID.randomUUID().toString()), d, isNew = true) },
                                     onWearAgain = { o, d -> scope.launch { dao.insertWear(Wear(outfitId = o.id, date = d.toString())) } },
                                     onRemove = { w -> scope.launch { dao.deleteWear(w) } })
@@ -102,16 +103,27 @@ class MainActivity : ComponentActivity() {
                             BottomBar(s) { screen = it }
                         }
                         is Screen.Editor -> {
-                            BackHandler { screen = Screen.Log }
+                            BackHandler { screen = s.back }
                             OutfitEditorScreen(s.outfit, s.date, all, groups,
                                 onSave = { o ->
                                     scope.launch {
                                         if (o.items.isNotEmpty() || !s.isNew) dao.saveOutfit(o)
                                         if (s.isNew && o.items.isNotEmpty()) dao.insertWear(Wear(outfitId = o.id, date = s.date.toString()))
                                     }
-                                    screen = Screen.Log
+                                    screen = s.back
                                 },
-                                onCancel = { screen = Screen.Log })
+                                onCancel = { screen = s.back })
+                        }
+                        is Screen.Full -> {
+                            BackHandler { screen = Screen.Log }
+                            val sorted = remember(wears) { wears.sortedWith(compareBy({ it.date }, { it.id })) }
+                            val start = sorted.indexOfFirst { it.id == s.wearId }
+                            if (start < 0) { screen = Screen.Log; return@Surface }
+                            com.kzhovn.wardrobe.ui.FullScreenCollage(sorted, start, outfitsById, byId,
+                                onShowing = { day = LocalDate.parse(it.date); screen = Screen.Full(it.id) }, onClose = { screen = Screen.Log },
+                                onEdit = { o, d -> screen = Screen.Editor(o, d, isNew = false, back = s) },
+                                onOpenItem = { screen = Screen.Detail(it.id, s) },
+                                onSave = { scope.launch { dao.saveOutfit(it) } })
                         }
                         is Screen.Detail -> {
                             BackHandler { screen = s.back }
