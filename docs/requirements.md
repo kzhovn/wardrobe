@@ -10,7 +10,7 @@ and my data always exportable. Separate repo, same stack as Raspberry (Kotlin, R
 **Later:** web app, sync server, cloud vision (items from a selfie), care-label OCR (MVP only if it tests well),
 "not worn recently", why-retired stats, To do → Raspberry tasks, packing lists from trips, weather-aware ranking,
 outfit planning, **indoor view** of an outfit (coat/jacket, gloves, hat, scarf taken off, layout re-run; mockup 12),
-hair styling, **pattern detection** (solid vs patterned, then which pattern), **tag photos** filling in as much as possible (brand, material, size) and making that easy in
+hair styling, **widget** (log today's outfit in one tap), **pattern detection** (solid vs patterned, then which pattern), **tag photos** filling in as much as possible (brand, material, size) and making that easy in
 Fill in mode.
 
 ## Items
@@ -97,7 +97,6 @@ Fill in mode.
   only items with something to style show it. "Buttoned" needs the item's **closes** field (buttons / zip /
   none; guessed from the name).
 - Item picker shows the **Main** cluster by default, switchable to any other cluster.
-- Widget: log today's outfit in one tap (pick a recent outfit or items).
 
 ## Visual style (in progress)
 
@@ -147,14 +146,16 @@ Fill in mode.
   removes e.g. a dress form; a brush and a restore brush for the rest. Erased pixels become transparent, no
   inpainting.
 
-## Adding an item (mockup 36)
+## Adding an item (mockup 37)
 
-- Way in: + opens a small menu (photo / gallery, one or many / just a name), or goes straight to the camera
-  with a name field on it (open).
-- One short review screen: the photo is processed while you look (background removed, straightened, colours
-  found); type guessed, name suggested from type + colour (or kept as typed); only completeness fields are
-  shown, with an amber dot when empty, never required; everything else under "More". Save, or Save & add
-  another. From a name: brand and type parsed, a silhouette until a photo is added.
+- Way in: + on the item list opens a small menu: Take a photo / From gallery / Just a name (no sub-labels).
+- **Burst mode**: several photos in a row (or many from the gallery), reviewed one after another ("1 of 3",
+  "Save & next photo").
+- Review screen: the photo is processed while you look (background removed, straightened, colours found); type
+  guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
+  length/closes where relevant (amber dot when empty, never required), then **Where it's from**: how, shop,
+  when (today filled in), price. Under More: weather (autofilled where the type implies it), size, notes.
+- From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
 
 ## Insights
 
