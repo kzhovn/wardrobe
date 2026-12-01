@@ -30,6 +30,7 @@ import kotlin.coroutines.resumeWithException
  */
 object PhotoPipeline {
     private const val MAX = 1600
+    private const val SEGMENT_MAX = 1024
 
     /** A subject ML Kit found: its box in the photo and its mask over that box. */
     class Subject(val x: Int, val y: Int, val w: Int, val h: Int, val mask: FloatArray)
@@ -75,15 +76,35 @@ object PhotoPipeline {
         return bmp.copy(Bitmap.Config.ARGB_8888, true)
     }
 
+    /**
+     * Masks at the photo's size. The segmenter gets a smaller, opaque copy (it crashed natively on the full-size
+     * transparent one), and its masks are scaled back up.
+     */
     private suspend fun segment(src: Bitmap): Pair<FloatArray, List<Subject>> {
+        val k = minOf(1f, SEGMENT_MAX.toFloat() / maxOf(src.width, src.height))
+        val sw = (src.width * k).toInt() / 2 * 2; val sh = (src.height * k).toInt() / 2 * 2
+        val small = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(small).apply {
+            drawColor(android.graphics.Color.WHITE)
+            drawBitmap(src, null, android.graphics.Rect(0, 0, sw, sh), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        }
         val options = SubjectSegmenterOptions.Builder().enableForegroundConfidenceMask()
             .enableMultipleSubjects(SubjectSegmenterOptions.SubjectResultOptions.Builder().enableConfidenceMask().build()).build()
         val segmenter = SubjectSegmentation.getClient(options)
         try {
-            val result = segmenter.process(InputImage.fromBitmap(src, 0)).await()
-            val fg = FloatArray(src.width * src.height).also { result.foregroundConfidenceMask!!.get(it) }
+            val result = segmenter.process(InputImage.fromBitmap(small, 0)).await()
+            val fgSmall = FloatArray(sw * sh).also { result.foregroundConfidenceMask!!.get(it) }
+            val fx = sw.toFloat() / src.width; val fy = sh.toFloat() / src.height
+            val fg = FloatArray(src.width * src.height) { i ->
+                fgSmall[minOf(sh - 1, ((i / src.width) * fy).toInt()) * sw + minOf(sw - 1, ((i % src.width) * fx).toInt())]
+            }
             val subjects = result.subjects.map { s ->
-                Subject(s.startX, s.startY, s.width, s.height, FloatArray(s.width * s.height).also { s.confidenceMask!!.get(it) })
+                val m = FloatArray(s.width * s.height).also { s.confidenceMask!!.get(it) }
+                val x0 = (s.startX / fx).toInt(); val y0 = (s.startY / fy).toInt()
+                val w = minOf(src.width - x0, (s.width / fx).toInt()); val h = minOf(src.height - y0, (s.height / fy).toInt())
+                Subject(x0, y0, w, h, FloatArray(w * h) { i ->
+                    m[minOf(s.height - 1, ((i / w) * fy).toInt()) * s.width + minOf(s.width - 1, ((i % w) * fx).toInt())]
+                })
             }
             return fg to subjects
         } finally {
@@ -122,7 +143,8 @@ object PhotoPipeline {
         val a = alpha(p, e, brush)
         val px = IntArray(w * h).also { p.src.getPixels(it, 0, w, 0, 0, w, h) }
         if (e.brighten) brighten(px, a)
-        for (i in px.indices) px[i] = (px[i] and 0xffffff) or ((a[i] * 255).toInt() shl 24)
+        // Keeps the photo's own transparency (an imported cut-out) on top of ours.
+        for (i in px.indices) px[i] = (px[i] and 0xffffff) or ((a[i] * (px[i] ushr 24)).toInt() shl 24)
         var out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888).apply { setHasAlpha(true) }
         if (forErase) return out
         if (e.straighten) {
@@ -178,18 +200,19 @@ object PhotoPipeline {
         name
     }
 
-    /**
-     * Applies [edits] to [original] and writes the result. Returns the new photo, its colours, and whether the
-     * background could be removed (the segmentation model downloads on first use).
-     */
-    suspend fun process(context: Context, original: String, edits: PhotoEdits): Triple<Photo, List<Colour>, Boolean> {
+    /** Segmentation isn't there yet: Google Play services downloads the model the first time it's asked for. */
+    class ModelNotReady : Exception("Background removal is still downloading; try again in a minute")
+
+    /** Applies [edits] to [original] and writes the result: the new photo and its colours. Nothing is written on failure. */
+    suspend fun process(context: Context, original: String, edits: PhotoEdits): Pair<Photo, List<Colour>> {
         val p = prepare(context, original)
+        if (edits.background && p.foreground == null) {
+            synchronized(cache) { cache.remove(original) }   // segment again next time
+            throw ModelNotReady()
+        }
         val (bmp, colours) = withContext(Dispatchers.Default) {
             render(p, edits, loadBrush(context, edits.brush)).let { it to colours(it) }
         }
-        val removed = p.foreground != null || !edits.background
-        if (!removed) synchronized(cache) { cache.remove(original) }   // try again next time
-        val file = saveBitmap(context, bmp)
-        return Triple(Photo(file, removeBackground = !removed, original = original, edits = edits), colours, removed)
+        return Photo(saveBitmap(context, bmp), original = original, edits = edits) to colours
     }
 }

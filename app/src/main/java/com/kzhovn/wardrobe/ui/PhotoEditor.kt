@@ -80,6 +80,7 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
     var size by remember { mutableFloatStateOf(40f) }
     var saving by remember { mutableStateOf(false) }
     var redraw by remember { mutableIntStateOf(0) }
+    var problem by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(original) {
         prepared = PhotoPipeline.prepare(context, original)
@@ -114,8 +115,9 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                     saving = true
                     scope.launch {
                         val brushFile = if (brushChanged) brush?.let { PhotoPipeline.saveBitmap(context, it) } else edits.brush
-                        val (p, colours, _) = PhotoPipeline.process(context, original, edits.copy(brush = brushFile))
-                        onDone(p, colours)
+                        runCatching { PhotoPipeline.process(context, original, edits.copy(brush = brushFile)) }
+                            .onSuccess { (p, colours) -> onDone(p, colours) }
+                            .onFailure { problem = it.message; saving = false }
                     }
                 }.padding(8.dp))
         }
@@ -169,6 +171,7 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
             if (bmp == null || saving) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.accent)
         }
         Column(Modifier.padding(16.dp, 8.dp)) {
+            problem?.let { Text(it, color = Palette.amber, fontSize = 13.sp) }
             if (erasing) {
                 Chips {
                     listOf("Tap to remove", "Brush", "Restore brush").forEachIndexed { i, t -> Chip(t, selected = tool == i) { tool = i } }
@@ -254,9 +257,11 @@ fun PhotoRow(item: com.kzhovn.wardrobe.data.Item, onSave: (com.kzhovn.wardrobe.d
             photo.removeBackground -> TextAction("Remove background") {
                 busy = "Removing background…"
                 scope.launch {
-                    val (p, colours, removed) = PhotoPipeline.process(context, photo.original ?: photo.file, photo.startingEdits())
-                    onSave(item.copy(photos = listOf(p) + item.photos.drop(1), colours = item.colours.ifEmpty { colours }))
-                    busy = if (removed) null else "Still downloading the model; try again in a minute"
+                    runCatching { PhotoPipeline.process(context, photo.original ?: photo.file, photo.startingEdits()) }
+                        .onSuccess { (p, colours) ->
+                            if (photo.original != null) photoFile(context, photo.file).delete()   // the old edit; originals stay
+                            onSave(item.copy(photos = listOf(p) + item.photos.drop(1), colours = item.colours.ifEmpty { colours })); busy = null
+                        }.onFailure { busy = it.message }
                 }
             }
         }

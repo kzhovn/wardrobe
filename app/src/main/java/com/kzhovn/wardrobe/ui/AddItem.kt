@@ -167,13 +167,13 @@ fun ReviewScreen(
     }
     LaunchedEffect(photo) {
         if (photo == null) return@LaunchedEffect
-        runCatching { PhotoPipeline.process(context, photo, PhotoEdits()) }.onSuccess { (p, colours, removed) ->
+        runCatching { PhotoPipeline.process(context, photo, PhotoEdits()) }.onSuccess { (p, colours) ->
             update(draft.copy(photos = listOf(p), colours = draft.colours.ifEmpty { colours }))
-            status = if (removed) "✓ background removed  ✓ straightened  ✓ colours found"
-                else "✓ colours found · background removal is still downloading; Adjust later"
+            status = "✓ background removed  ✓ straightened  ✓ colours found"
         }.onFailure {
+            // Kept as it is; the background can be removed later (fill in, or Adjust).
             update(draft.copy(photos = listOf(com.kzhovn.wardrobe.data.Photo(photo, removeBackground = true))))
-            status = "Couldn't process the photo: ${it.message}"
+            status = it.message
         }
     }
 
