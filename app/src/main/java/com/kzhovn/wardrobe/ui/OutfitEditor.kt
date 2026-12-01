@@ -1,0 +1,287 @@
+package com.kzhovn.wardrobe.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.kzhovn.wardrobe.data.Group
+import com.kzhovn.wardrobe.data.Item
+import com.kzhovn.wardrobe.data.Outfit
+import com.kzhovn.wardrobe.model.Search
+import com.kzhovn.wardrobe.model.Slot
+import com.kzhovn.wardrobe.model.Types
+import com.kzhovn.wardrobe.model.add
+import com.kzhovn.wardrobe.model.hasOpenSlot
+import com.kzhovn.wardrobe.model.inSlot
+import com.kzhovn.wardrobe.model.move
+import com.kzhovn.wardrobe.model.remove
+import com.kzhovn.wardrobe.model.replace
+import com.kzhovn.wardrobe.model.retired
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val MAIN_ROWS = listOf(Slot.TORSO_BASE, Slot.TORSO_MID, Slot.TORSO_OUTER, Slot.LEGS, Slot.FEET)
+private val ACCESSORY_ROWS = listOf(Slot.SOCKS, Slot.NECKLACE, Slot.SCARF, Slot.PIN, Slot.HANDS, Slot.WRIST,
+    Slot.EARS, Slot.HEAD, Slot.HAIR, Slot.BELT, Slot.BAG)
+private val SLOT_LABELS = mapOf(Slot.TORSO_BASE to "base", Slot.TORSO_MID to "mid", Slot.TORSO_OUTER to "outer",
+    Slot.LEGS to "Legs", Slot.FEET to "Feet", Slot.SOCKS to "Socks", Slot.NECKLACE to "Necklace", Slot.SCARF to "Scarf",
+    Slot.PIN to "Pin", Slot.HANDS to "Hands", Slot.WRIST to "Wrist", Slot.EARS to "Ears", Slot.HEAD to "Head",
+    Slot.HAIR to "Hair", Slot.BELT to "Belt", Slot.BAG to "Bag")
+
+/** What the picker is for: one slot, replacing an item (or adding alongside it), or "+ Add item". */
+private sealed interface Picking {
+    data class ForSlot(val slot: Slot) : Picking
+    data class Replacing(val itemId: String) : Picking
+    data object Anything : Picking
+}
+
+/** Edits a draft; nothing is saved until Save, ✕ throws it away. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OutfitEditorScreen(
+    initial: Outfit, date: LocalDate, items: List<Item>, groups: List<Group>,
+    onSave: (Outfit) -> Unit, onCancel: () -> Unit,
+) {
+    var outfit by remember { mutableStateOf(initial) }
+    var picking by remember { mutableStateOf<Picking?>(null) }
+    var accessoriesOpen by remember { mutableStateOf(initial.items.any { Slot.valueOf(it.slot) in ACCESSORY_ROWS }) }
+    val byId = remember(items) { items.associateBy { it.id } }
+    // Drag to move: where each row is on screen, and the item being dragged.
+    val rowBounds = remember { mutableStateMapOf<Slot, Rect>() }
+    var dragging by remember { mutableStateOf<String?>(null) }
+    var dragAt by remember { mutableStateOf(Offset.Zero) }
+    var screenOrigin by remember { mutableStateOf(Offset.Zero) }
+
+    Box(Modifier.fillMaxSize().background(Color.White).onGloballyPositioned { screenOrigin = it.positionInRoot() }) {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(16.dp, 14.dp, 16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("✕", color = Palette.mute, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onCancel).padding(end = 14.dp))
+                Text(date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)).uppercase(),
+                    style = Label.copy(fontSize = 14.sp, color = Palette.ink, fontWeight = FontWeight.SemiBold))
+                Spacer(Modifier.weight(1f))
+                Text("SAVE", style = Label.copy(fontSize = 12.sp, color = Palette.accent, fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.clickable { onSave(outfit) }.padding(6.dp))
+            }
+            Collage(outfit, byId, Modifier.padding(horizontal = 12.dp).fillMaxWidth().aspectRatio(1.35f)
+                .clip(RoundedCornerShape(10.dp)).border(1.dp, Palette.rule, RoundedCornerShape(10.dp)))
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), enabled = dragging == null).padding(top = 8.dp, bottom = 80.dp)) {
+                HorizontalDivider(color = Palette.rule)
+                val rows = MAIN_ROWS + if (accessoriesOpen) ACCESSORY_ROWS else emptyList()
+                for (slot in rows) {
+                    if (slot == ACCESSORY_ROWS.first()) AccessoriesHeader(outfit, byId, open = true) { accessoriesOpen = false }
+                    SlotRow(slot, outfit, byId, dragging, rowBounds,
+                        onPick = { picking = Picking.ForSlot(slot) }, onItem = { picking = Picking.Replacing(it) },
+                        onDragStart = { id, at -> dragging = id; dragAt = at }, onDrag = { dragAt += it },
+                        onDragEnd = {
+                            val target = rowBounds.entries.firstOrNull { (s, r) -> s in rows && r.contains(dragAt) }?.key
+                            dragging?.let { id -> if (target != null) outfit = outfit.move(id, target, byId) }
+                            dragging = null
+                        })
+                }
+                if (!accessoriesOpen) AccessoriesHeader(outfit, byId, open = false) { accessoriesOpen = true }
+            }
+        }
+        Text("+ Add item", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                .background(Palette.accent).clickable { picking = Picking.Anything }.padding(13.dp))
+        // The item under your finger while dragging.
+        dragging?.let(byId::get)?.let { item ->
+            Box(Modifier.zIndex(10f).graphicsLayer { translationX = dragAt.x - screenOrigin.x - 30.dp.toPx(); translationY = dragAt.y - screenOrigin.y - 30.dp.toPx() }) {
+                ItemPhoto(item, Modifier.size(60.dp).border(1.dp, Palette.accent, RoundedCornerShape(10.dp)))
+            }
+        }
+    }
+
+    picking?.let { p ->
+        ModalBottomSheet(onDismissRequest = { picking = null }, containerColor = Color.White,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Picker(p, outfit, items, groups, byId,
+                onChoose = { item, alongside ->
+                    outfit = when {
+                        p is Picking.ForSlot -> outfit.add(item, p.slot)
+                        p is Picking.Replacing && !alongside -> outfit.replace(p.itemId, item)
+                        p is Picking.Replacing -> outfit.add(item, Slot.valueOf(outfit.items.first { it.itemId == p.itemId }.slot))
+                        else -> outfit.add(item)
+                    }
+                    picking = null
+                },
+                onRemove = { id -> outfit = outfit.remove(id); picking = null })
+        }
+    }
+}
+
+@Composable
+private fun AccessoriesHeader(outfit: Outfit, byId: Map<String, Item>, open: Boolean, onToggle: () -> Unit) {
+    val acc = outfit.items.filter { Slot.valueOf(it.slot) in ACCESSORY_ROWS }.mapNotNull { byId[it.itemId] }
+    Column {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${if (open) "▾" else "▸"} ACCESSORIES", style = Label.copy(fontSize = 11.sp, color = Palette.ink, fontWeight = FontWeight.Medium))
+            Spacer(Modifier.weight(1f))
+            if (!open) {
+                if (acc.isEmpty()) Text("NONE", style = Label)
+                else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { acc.take(6).forEach { ItemPhoto(it, Modifier.size(28.dp)) } }
+            }
+        }
+        HorizontalDivider(color = Palette.rule)
+    }
+}
+
+@Composable
+private fun SlotRow(
+    slot: Slot, outfit: Outfit, byId: Map<String, Item>, dragging: String?, rowBounds: MutableMap<Slot, Rect>,
+    onPick: () -> Unit, onItem: (String) -> Unit,
+    onDragStart: (String, Offset) -> Unit, onDrag: (Offset) -> Unit, onDragEnd: () -> Unit,
+) {
+    val here = outfit.inSlot(slot)
+    // A dress shows faded in Legs: it covers them, but leggings can still go underneath.
+    val ghosts = if (slot == Slot.LEGS) outfit.inSlot(Slot.TORSO_BASE).mapNotNull { byId[it.itemId] }.filter { Types[it.type]?.wholeBody == true } else emptyList()
+    val isTarget = dragging != null
+    Column {
+        Row(Modifier.fillMaxWidth().onGloballyPositioned { rowBounds[slot] = it.boundsInRoot() }
+            .background(if (isTarget) Palette.soft else Color.Transparent)
+            .clickable(onClick = onPick)
+            .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.width(52.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (slot in listOf(Slot.TORSO_BASE, Slot.TORSO_MID, Slot.TORSO_OUTER)) {
+                    Text("TORSO", style = Label); Text(SLOT_LABELS.getValue(slot), style = Label.copy(fontSize = 9.sp))
+                } else Text(SLOT_LABELS.getValue(slot).uppercase(), style = Label)
+            }
+            Column(Modifier.weight(1f).padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (here.isEmpty() && ghosts.isEmpty()) PlusBox(onPick)
+                here.forEach { oi ->
+                    val item = byId[oi.itemId] ?: return@forEach
+                    var origin by remember { mutableStateOf(Offset.Zero) }
+                    Row(Modifier.alpha(if (dragging == item.id) 0.3f else 1f)
+                        .onGloballyPositioned { origin = it.positionInRoot() }
+                        .pointerInput(item.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { onDragStart(item.id, origin + it) },
+                                onDrag = { change, amount -> change.consume(); onDrag(amount) },
+                                onDragEnd = onDragEnd, onDragCancel = onDragEnd)
+                        }
+                        .clickable { onItem(item.id) }, verticalAlignment = Alignment.CenterVertically) {
+                        ItemPhoto(item, Modifier.size(40.dp))
+                        Text(item.name, fontSize = 13.5.sp, modifier = Modifier.padding(start = 10.dp))
+                    }
+                }
+                ghosts.forEach { item ->
+                    Row(Modifier.alpha(0.35f), verticalAlignment = Alignment.CenterVertically) {
+                        ItemPhoto(item, Modifier.size(40.dp)); Text(item.name, fontSize = 13.5.sp, modifier = Modifier.padding(start = 10.dp))
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = Palette.rule)
+    }
+}
+
+/**
+ * Picking an item: search, group chips (Main first), then a grid. For a slot, the items that can go there; for
+ * replacing, a toggle to add alongside instead; for "+ Add item", items with an open slot first.
+ */
+@Composable
+private fun Picker(
+    picking: Picking, outfit: Outfit, items: List<Item>, groups: List<Group>, byId: Map<String, Item>,
+    onChoose: (Item, Boolean) -> Unit, onRemove: (String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    var group by remember { mutableStateOf(groups.firstOrNull()?.name) }
+    var alongside by remember { mutableStateOf(false) }
+    val search = remember(query) { Search(query) }
+    val taken = outfit.items.map { it.itemId }.toSet()
+    val candidates = items.filter { !it.retired && it.id !in taken && (group == null || group in it.groups) && search.matches(it) }
+    val forSlot = (picking as? Picking.ForSlot)?.slot
+        ?: (picking as? Picking.Replacing)?.let { r -> Slot.valueOf(outfit.items.first { it.itemId == r.itemId }.slot) }
+    val (first, rest) = when {
+        forSlot != null && query.isEmpty() -> candidates.partition { forSlot in (Types[it.type]?.slots ?: emptyList()) }.let { it.first to emptyList() }
+        picking == Picking.Anything -> candidates.partition { outfit.hasOpenSlot(it) }
+        else -> candidates to emptyList()
+    }
+
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxHeight(0.85f)) {
+        (picking as? Picking.Replacing)?.let { r ->
+            val old = byId[r.itemId]
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.fill).padding(3.dp)) {
+                listOf(false, true).forEach { a ->
+                    Text(if (a) "Add alongside" else "Replace ${old?.name ?: ""}", fontSize = 12.5.sp, maxLines = 1, textAlign = TextAlign.Center,
+                        color = if (alongside == a) Palette.ink else Palette.mute,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (alongside == a) Color.White else Color.Transparent)
+                            .clickable { alongside = a }.padding(vertical = 7.dp))
+                }
+            }
+            TextAction("Remove ${old?.name ?: "it"} from the outfit") { onRemove(r.itemId) }
+        }
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Palette.fill).padding(horizontal = 12.dp, vertical = 9.dp)) {
+            if (query.isEmpty()) Text("search", color = Palette.mute, fontSize = 13.5.sp)
+            BasicTextField(query, { query = it }, singleLine = true, textStyle = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth())
+        }
+        Chips {
+            groups.forEach { g -> Chip(g.name, selected = group == g.name) { group = g.name } }
+            Chip("All", selected = group == null) { group = null }
+        }
+        Spacer(Modifier.height(8.dp))
+        LazyVerticalGrid(GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(first, key = { it.id }) { PickTile(it) { onChoose(it, alongside) } }
+            if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("SLOT ALREADY FILLED", style = Label, modifier = Modifier.padding(top = 10.dp)) }
+            items(rest, key = { "r" + it.id }) { Box(Modifier.alpha(0.45f)) { PickTile(it) { onChoose(it, alongside) } } }
+        }
+    }
+}
+
+@Composable
+private fun PickTile(item: Item, onClick: () -> Unit) = Column(Modifier.clickable(onClick = onClick)) {
+    ItemPhoto(item, Modifier.fillMaxWidth().aspectRatio(1f))
+    Text(item.name, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
+}
+

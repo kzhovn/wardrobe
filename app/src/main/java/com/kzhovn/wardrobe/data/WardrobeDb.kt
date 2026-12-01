@@ -3,6 +3,7 @@ package com.kzhovn.wardrobe.data
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -46,6 +47,9 @@ interface WardrobeDao {
 
     @Update suspend fun update(item: Item)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveShop(shop: Shop)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveOutfit(outfit: Outfit)
+    @Insert suspend fun insertWear(wear: Wear)
+    @Delete suspend fun deleteWear(wear: Wear)
 
     @Insert suspend fun insertItems(items: List<Item>)
     @Insert suspend fun insertOutfits(outfits: List<Outfit>)

@@ -6,9 +6,24 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.kzhovn.wardrobe.data.Outfit
+import com.kzhovn.wardrobe.data.Wear
+import com.kzhovn.wardrobe.ui.Label
+import com.kzhovn.wardrobe.ui.OutfitEditorScreen
+import com.kzhovn.wardrobe.ui.OutfitLogScreen
+import com.kzhovn.wardrobe.ui.Palette
+import java.time.LocalDate
+import java.util.UUID
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
@@ -39,9 +54,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private sealed interface Screen {
+    data object Log : Screen
     data object List : Screen
     data class Detail(val itemId: String, val back: Screen) : Screen
     data class FillIn(val queue: kotlin.collections.List<String>, val index: Int) : Screen
+    /** [isNew]: the outfit doesn't exist yet; saving it also logs it on [date]. */
+    data class Editor(val outfit: Outfit, val date: LocalDate, val isNew: Boolean) : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -56,7 +74,9 @@ class MainActivity : ComponentActivity() {
                     val wears by dao.wears().collectAsState(emptyList())
                     val groups by dao.groups().collectAsState(emptyList())
                     val shops by dao.shops().collectAsState(emptyList())
-                    var screen by remember { mutableStateOf<Screen>(Screen.List) }
+                    var screen by remember { mutableStateOf<Screen>(Screen.Log) }
+                    // The calendar's chosen day, kept while you go into the editor and back.
+                    var day by remember { mutableStateOf(LocalDate.now()) }
                     val scope = rememberCoroutineScope()
                     val save: (Item) -> Unit = { scope.launch { dao.update(it) } }
 
@@ -65,9 +85,33 @@ class MainActivity : ComponentActivity() {
                     val byId = all.associateBy { it.id }
                     val dates = remember(outfits, wears) { wearDates(outfits, wears) }
 
+                    val outfitsById = remember(outfits) { outfits.associateBy { it.id } }
+
                     when (val s = screen) {
-                        Screen.List -> ItemListScreen(all, groups, onOpen = { screen = Screen.Detail(it.id, Screen.List) },
-                            onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) })
+                        Screen.Log, Screen.List -> Column(Modifier.fillMaxSize()) {
+                            Box(Modifier.weight(1f)) {
+                                if (s == Screen.Log) OutfitLogScreen(outfitsById, wears, byId, day, { day = it },
+                                    onEdit = { o, d -> screen = Screen.Editor(o, d, isNew = false) },
+                                    onNew = { d -> screen = Screen.Editor(Outfit(UUID.randomUUID().toString()), d, isNew = true) },
+                                    onWearAgain = { o, d -> scope.launch { dao.insertWear(Wear(outfitId = o.id, date = d.toString())) } },
+                                    onRemove = { w -> scope.launch { dao.deleteWear(w) } })
+                                else ItemListScreen(all, groups, onOpen = { screen = Screen.Detail(it.id, Screen.List) },
+                                    onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) })
+                            }
+                            BottomBar(s) { screen = it }
+                        }
+                        is Screen.Editor -> {
+                            BackHandler { screen = Screen.Log }
+                            OutfitEditorScreen(s.outfit, s.date, all, groups,
+                                onSave = { o ->
+                                    scope.launch {
+                                        if (o.items.isNotEmpty() || !s.isNew) dao.saveOutfit(o)
+                                        if (s.isNew && o.items.isNotEmpty()) dao.insertWear(Wear(outfitId = o.id, date = s.date.toString()))
+                                    }
+                                    screen = Screen.Log
+                                },
+                                onCancel = { screen = Screen.Log })
+                        }
                         is Screen.Detail -> {
                             BackHandler { screen = s.back }
                             val item = byId[s.itemId] ?: run { screen = Screen.List; return@Surface }
@@ -96,6 +140,20 @@ class MainActivity : ComponentActivity() {
             .filter { it != item.id }.groupingBy { it }.eachCount().entries
             .sortedByDescending { it.value }.mapNotNull { (id, n) -> byId[id]?.let { it to n } }
         return Worn(dates[item.id].orEmpty(), worn.map { it.date to mine.getValue(it.outfitId) }, with)
+    }
+
+    @Composable
+    private fun BottomBar(current: Screen, onGo: (Screen) -> Unit) {
+        Column {
+            HorizontalDivider(color = Palette.rule)
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                listOf(Screen.Log to "OUTFITS", Screen.List to "ITEMS").forEach { (s, label) ->
+                    Text(label, style = Label.copy(fontSize = 11.sp, color = if (current == s) Palette.ink else Palette.mute,
+                        fontWeight = if (current == s) FontWeight.SemiBold else FontWeight.Normal),
+                        modifier = Modifier.clickable { onGo(s) }.padding(horizontal = 24.dp, vertical = 4.dp))
+                }
+            }
+        }
     }
 
     /** First run: bring in a bundle (docs/bundle.md). */

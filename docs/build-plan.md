@@ -27,13 +27,14 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 - Three-across grid, search box with filters, group switcher, type chips + type sheet.
 - Item detail tabs (Details, Worn, Photos), editing every field, completeness and the amber hints, retire.
 - Fill in mode.
-- Done when: I can browse, search and fix up my imported wardrobe instead of OpenWardrobe.
+- Done when: I can browse, search and fix up my imported wardrobe instead of OpenWardrobe. **Built 2026-11-30.**
 
 ### 3 · Outfit log and editor
 - Calendar with per-day collages (using imported manual positions at first), day switcher, backfill.
 - Editor: slot rows, picker (open slots first, groups), replace / add alongside, drag between rows.
 - Wear log, times worn, worn with.
-- Done when: I log every day in this app.
+- Done when: I log every day in this app. **Built 2026-11-30**; the collage uses imported positions or a simple stand-in
+  until step 4.
 
 ### 4 · Automatic collage layout
 - Port `docs/mockups/layout_prototype.py` to Kotlin (pure functions: items + slots + styling → placements).
