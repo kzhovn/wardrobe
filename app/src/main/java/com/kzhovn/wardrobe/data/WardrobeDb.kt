@@ -1,0 +1,63 @@
+package com.kzhovn.wardrobe.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/** List and map columns are stored as JSON; the app filters a few hundred items in memory. */
+class Converters {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    @TypeConverter fun fromStrings(v: List<String>) = json.encodeToString(v)
+    @TypeConverter fun toStrings(v: String): List<String> = json.decodeFromString(v)
+    @TypeConverter fun fromColours(v: List<Colour>) = json.encodeToString(v)
+    @TypeConverter fun toColours(v: String): List<Colour> = json.decodeFromString(v)
+    @TypeConverter fun fromMaterials(v: List<Material>) = json.encodeToString(v)
+    @TypeConverter fun toMaterials(v: String): List<Material> = json.decodeFromString(v)
+    @TypeConverter fun fromPhotos(v: List<Photo>) = json.encodeToString(v)
+    @TypeConverter fun toPhotos(v: String): List<Photo> = json.decodeFromString(v)
+    @TypeConverter fun fromOutfitItems(v: List<OutfitItem>) = json.encodeToString(v)
+    @TypeConverter fun toOutfitItems(v: String): List<OutfitItem> = json.decodeFromString(v)
+    @TypeConverter fun fromDetails(v: Map<String, List<String>>) = json.encodeToString(v)
+    @TypeConverter fun toDetails(v: String): Map<String, List<String>> = json.decodeFromString(v)
+    @TypeConverter fun fromExtra(v: Map<String, String>) = json.encodeToString(v)
+    @TypeConverter fun toExtra(v: String): Map<String, String> = json.decodeFromString(v)
+}
+
+@Dao
+interface WardrobeDao {
+    @Query("SELECT * FROM items") fun items(): Flow<List<Item>>
+    @Query("SELECT * FROM outfits") fun outfits(): Flow<List<Outfit>>
+    @Query("SELECT * FROM wears ORDER BY date") fun wears(): Flow<List<Wear>>
+    @Query("SELECT COUNT(*) FROM items") suspend fun itemCount(): Int
+
+    @Insert suspend fun insertItems(items: List<Item>)
+    @Insert suspend fun insertOutfits(outfits: List<Outfit>)
+    @Insert suspend fun insertWears(wears: List<Wear>)
+    @Insert suspend fun insertShops(shops: List<Shop>)
+    @Insert suspend fun insertGroups(groups: List<Group>)
+}
+
+@Database(entities = [Item::class, Outfit::class, Wear::class, Shop::class, Group::class], version = 1)
+@TypeConverters(Converters::class)
+abstract class WardrobeDb : RoomDatabase() {
+    abstract fun dao(): WardrobeDao
+
+    companion object {
+        @Volatile private var instance: WardrobeDb? = null
+
+        fun get(context: Context): WardrobeDb = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(context.applicationContext, WardrobeDb::class.java, "wardrobe.db")
+                .build().also { instance = it }
+        }
+    }
+}
