@@ -31,7 +31,7 @@ import com.kzhovn.wardrobe.model.optionalMissing
 @Composable
 fun FillInScreen(
     item: Item, all: List<Item>, index: Int, total: Int, groups: List<Group>, shops: List<Shop>,
-    onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onNext: () -> Unit, onDone: () -> Unit,
+    onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onNext: () -> Unit, onDone: () -> Unit, onPhoto: () -> Unit,
 ) {
     // What was missing when this item came up, so a field stays on screen after you fill it. Once nothing
     // needed is missing, the queue goes on to optional gaps.
@@ -51,7 +51,7 @@ fun FillInScreen(
                     Muted(Types[item.type]?.label ?: item.type)
                 }
             }
-            Details(item, all, groups, shops, onSave, onSaveShop, only = asked)
+            Details(item, all, groups, shops, onSave, onSaveShop, only = asked, onPhoto = onPhoto)
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.End) {
             if (index + 1 < total) androidx.compose.material3.TextButton(onClick = onNext) { Text("Skip") }

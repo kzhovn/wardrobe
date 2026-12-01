@@ -59,9 +59,19 @@ data class Colour(val group: String, val shade: String? = null, val hex: String?
 @Serializable
 data class Material(val name: String, val percent: Int? = null)
 
-/** A photo file under the app's photos folder. [removeBackground]: still has one, to remove on first open. */
+/**
+ * A photo file under the app's photos folder. [removeBackground]: still has one, to remove on first open.
+ * An edited photo keeps its [original] and the [edits] that made [file] from it, so every edit can be undone.
+ */
 @Serializable
-data class Photo(val file: String, val removeBackground: Boolean = false)
+data class Photo(val file: String, val removeBackground: Boolean = false, val original: String? = null, val edits: PhotoEdits? = null)
+
+/** The photo editor's switches. [erased]: subjects tapped away, by index; [brush]: a painted mask file (white = erased). */
+@Serializable
+data class PhotoEdits(
+    val background: Boolean = true, val straighten: Boolean = true, val brighten: Boolean = false,
+    val erased: List<Int> = emptyList(), val brush: String? = null,
+)
 
 @Serializable
 @Entity(tableName = "outfits")

@@ -83,7 +83,8 @@ private val QUICK = listOf(TypeFilter.OfSection(Section.TOPS), TypeFilter.OfType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>, onOpen: (Item) -> Unit, onFillIn: (List<Item>) -> Unit) {
+fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>, onOpen: (Item) -> Unit, onFillIn: (List<Item>) -> Unit,
+                   onAdd: () -> Unit) {
     var query by state::query
     var group by state::group
     var filter by state::filter
@@ -116,6 +117,7 @@ fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>,
                     }
                 }
             }
+            Text("+", color = Palette.accent, fontSize = 24.sp, modifier = Modifier.clickable(onClick = onAdd).padding(start = 16.dp, end = 4.dp))
         }
         SearchBox(query) { query = it }
         LazyRow(Modifier.padding(vertical = 8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),

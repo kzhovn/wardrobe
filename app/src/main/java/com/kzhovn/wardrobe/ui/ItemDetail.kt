@@ -69,11 +69,11 @@ class Worn(val dates: List<String>, val outfits: List<Pair<String, Outfit>>, val
 @Composable
 fun ItemDetailScreen(
     item: Item, all: List<Item>, worn: Worn, groups: List<Group>, shops: List<Shop>,
-    onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onOpen: (Item) -> Unit,
+    onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onOpen: (Item) -> Unit, onPhoto: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(Color.White)) {
-        Header(item, worn) { tab = 2 }
+        Header(item, worn, onPhoto)
         TabRow(tab, containerColor = Color.White, contentColor = Palette.ink, modifier = Modifier.padding(horizontal = 14.dp),
             indicator = { TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(it[tab]), color = Palette.accent) },
             divider = { HorizontalDivider(color = Palette.rule) }) {
@@ -116,7 +116,8 @@ private fun Header(item: Item, worn: Worn, onPhoto: () -> Unit) {
 private enum class Editing { NAME, TYPE, BRAND, COLOUR, MATERIAL_ADD, WHERE, WHERE_DETAIL, WHEN, PRICE, TAG, NOTES, SIZE, DETAIL_ADD, RETIRE, UNRETIRE }
 
 @Composable
-fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>, onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, only: Set<Missing>? = null) {
+fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>, onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, only: Set<Missing>? = null,
+            isNew: Boolean = false, onPhoto: () -> Unit = {}) {
     val type = Types[item.type]
     val missing = item.missing()
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -127,7 +128,16 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
     if (only == null) {
         SectionTitle("About")
         FieldRow("Name", { editing = Editing.NAME }) { Text(item.name) }
-        FieldRow("Type", { editing = Editing.TYPE }) { Text(type?.label ?: item.type) }
+        // A new item picks its type from the common ones right here.
+        if (isNew) FieldRow("Type") {
+            val common = all.groupingBy { it.type }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
+            Chips {
+                (listOfNotNull(type?.key) + common.filter { it != type?.key }).take(7).forEach { k ->
+                    Chip(Types[k]?.label ?: k, selected = k == type?.key, missing = type == null) { save { it.copy(type = k) } }
+                }
+                Chip("Other…") { editing = Editing.TYPE }
+            }
+        } else FieldRow("Type", { editing = Editing.TYPE }) { Text(type?.label ?: item.type) }
     }
     if (shows(Missing.BRAND)) FieldRow("Brand", { editing = Editing.BRAND }) { if (item.brand == null) EmptyValue(false) else Text(item.brand) }
     if (shows(Missing.COLOUR)) FieldRow("Colour", { editing = Editing.COLOUR }) {
@@ -161,7 +171,7 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
             Chip(l, selected = length == l, missing = Missing.LENGTH in missing) { save { it.copy(length = if (it.length == l) null else l) } }
         } }
     }
-    if (only != null && Missing.PHOTO in only) FieldRow("Photo") { Muted("Background still to remove (photo tools come later)") }
+    if (only != null && Missing.PHOTO in only) FieldRow("Photo") { PhotoRow(item, onSave, onPhoto) }
     if (only == null && type?.pockets == true) FieldRow("Pockets") {
         Chips { POCKETS.forEach { p ->
             Chip(p.replaceFirstChar(Char::uppercase), selected = item.pockets == p) {
@@ -211,7 +221,7 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
     Text("${if (moreOpen) "▾" else "▸"} MORE", style = Label.copy(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = Palette.ink),
         modifier = Modifier.fillMaxWidth().clickable { moreOpen = !moreOpen }.padding(top = 16.dp, bottom = 6.dp))
     if (moreOpen) MoreFields(item, all, ::save) { editing = it }
-    Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
+    if (!isNew) Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
         if (item.retiredOn == null) TextAction("Retire…") { editing = Editing.RETIRE }
         else Column(horizontalAlignment = Alignment.End) {
             Muted("Retired ${formatWhen(item.retiredOn, null)}${item.retireReason?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""}")

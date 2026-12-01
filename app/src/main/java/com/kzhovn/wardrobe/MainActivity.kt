@@ -61,6 +61,10 @@ private sealed interface Screen {
     /** [isNew]: the outfit doesn't exist yet; saving it also logs it on [date]. */
     data class Editor(val outfit: Outfit, val date: LocalDate, val isNew: Boolean, val back: Screen = Log) : Screen
     data class Full(val wearId: Long) : Screen
+    data object Camera : Screen
+    /** New items to review: photos (null for one typed by name). */
+    data class Review(val photos: kotlin.collections.List<String?>, val index: Int, val typed: String? = null) : Screen
+    data class ItemPhoto(val itemId: String, val back: Screen) : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -79,6 +83,7 @@ class MainActivity : ComponentActivity() {
                     // The calendar's chosen day, kept while you go into the editor and back.
                     var day by remember { mutableStateOf(LocalDate.now()) }
                     val listState = remember { com.kzhovn.wardrobe.ui.ItemListState() }
+                    var adding by remember { mutableStateOf(false) }
                     val scope = rememberCoroutineScope()
                     val save: (Item) -> Unit = { scope.launch { dao.update(it) } }
 
@@ -98,8 +103,13 @@ class MainActivity : ComponentActivity() {
                                     onWearAgain = { o, d -> scope.launch { dao.insertWear(Wear(outfitId = o.id, date = d.toString())) } },
                                     onRemove = { w -> scope.launch { dao.deleteWear(w) } })
                                 else ItemListScreen(listState, all, groups, onOpen = { screen = Screen.Detail(it.id, Screen.List) },
-                                    onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) })
+                                    onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) }, onAdd = { adding = true })
                             }
+                            if (adding) com.kzhovn.wardrobe.ui.AddMenu(
+                                onCamera = { adding = false; screen = Screen.Camera },
+                                onGallery = { adding = false; screen = Screen.Review(it, 0) },
+                                onName = { adding = false; screen = Screen.Review(listOf(null), 0, typed = it) },
+                                onDismiss = { adding = false })
                             BottomBar(s) { screen = it }
                         }
                         is Screen.Editor -> {
@@ -113,6 +123,24 @@ class MainActivity : ComponentActivity() {
                                     screen = s.back
                                 },
                                 onCancel = { screen = s.back })
+                        }
+                        Screen.Camera -> {
+                            BackHandler { screen = Screen.List }
+                            com.kzhovn.wardrobe.ui.CameraScreen(single = false, onDone = { screen = Screen.Review(it, 0) }, onCancel = { screen = Screen.List })
+                        }
+                        is Screen.Review -> {
+                            BackHandler { screen = Screen.List }
+                            val next = { screen = if (s.index + 1 < s.photos.size) s.copy(index = s.index + 1) else Screen.List }
+                            androidx.compose.runtime.key(s.index) {
+                                com.kzhovn.wardrobe.ui.ReviewScreen(s.photos[s.index], s.typed, s.index, s.photos.size, all, groups, shops,
+                                    onSave = { scope.launch { dao.insertItems(listOf(it)) } }, onSaveShop = { scope.launch { dao.saveShop(it) } },
+                                    onNext = next, onCancel = { screen = Screen.List })
+                            }
+                        }
+                        is Screen.ItemPhoto -> {
+                            BackHandler { screen = s.back }
+                            val item = byId[s.itemId] ?: run { screen = s.back; return@Surface }
+                            com.kzhovn.wardrobe.ui.ItemPhotoScreen(item, save) { screen = s.back }
                         }
                         is Screen.Full -> {
                             BackHandler { screen = Screen.Log }
@@ -129,7 +157,8 @@ class MainActivity : ComponentActivity() {
                             BackHandler { screen = s.back }
                             val item = byId[s.itemId] ?: run { screen = Screen.List; return@Surface }
                             ItemDetailScreen(item, all, worn(item, outfits, wears, dates, byId), groups, shops, save,
-                                onSaveShop = { scope.launch { dao.saveShop(it) } }, onOpen = { screen = Screen.Detail(it.id, s) })
+                                onSaveShop = { scope.launch { dao.saveShop(it) } }, onOpen = { screen = Screen.Detail(it.id, s) },
+                                onPhoto = { screen = Screen.ItemPhoto(item.id, s) })
                         }
                         is Screen.FillIn -> {
                             BackHandler { screen = Screen.List }
@@ -137,7 +166,8 @@ class MainActivity : ComponentActivity() {
                             if (item == null) screen = Screen.List
                             else FillInScreen(item, all, s.index, s.queue.size, groups, shops, save,
                                 onSaveShop = { scope.launch { dao.saveShop(it) } },
-                                onNext = { screen = s.copy(index = s.index + 1) }, onDone = { screen = Screen.List })
+                                onNext = { screen = s.copy(index = s.index + 1) }, onDone = { screen = Screen.List },
+                                onPhoto = { screen = Screen.ItemPhoto(item.id, s) })
                         }
                     }
                 }
