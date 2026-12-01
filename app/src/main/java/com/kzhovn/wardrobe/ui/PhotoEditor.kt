@@ -138,11 +138,12 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                         .pointerInput(tool) {
                             if (tool == 0) detectTapGestures { at ->
                                 val q = toPhoto(at)
-                                val k = p.subjects.indexOfFirst { sub ->
-                                    val x = q.x.toInt() - sub.x; val y = q.y.toInt() - sub.y
-                                    x in 0 until sub.w && y in 0 until sub.h && sub.mask[y * sub.w + x] > 0.5f
-                                }
-                                if (k >= 0) change(edits.copy(erased = if (k in edits.erased) edits.erased - k else edits.erased + k))
+                                val x = q.x.toInt(); val y = q.y.toInt()
+                                if (x !in 0 until bmp.width || y !in 0 until bmp.height) return@detectTapGestures
+                                // Tapping something already erased brings it back; anything else is taken out whole.
+                                val back = edits.erased.firstOrNull { p.mask(it)[y * bmp.width + x] > 0.5f }
+                                change(edits.copy(erased = if (back != null) edits.erased - back
+                                    else edits.erased + com.kzhovn.wardrobe.data.Spot(q.x / bmp.width, q.y / bmp.height)))
                             }
                         }
                         .pointerInput(tool, size) {
@@ -176,15 +177,14 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                 Chips {
                     listOf("Tap to remove", "Brush", "Restore brush").forEachIndexed { i, t -> Chip(t, selected = tool == i) { tool = i } }
                 }
-                if (tool == 0) Muted(if ((prepared?.subjects?.size ?: 0) > 1) "Tap something to remove it; tap again to bring it back." else "Only one thing found here: use the brush.")
+                if (tool == 0) Muted("Tap something to remove it; tap again to bring it back.")
                 else Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("SIZE", style = Label, modifier = Modifier.padding(end = 12.dp))
                     Slider(size, { size = it }, valueRange = 10f..120f, modifier = Modifier.weight(1f))
                 }
             } else {
                 Chips { Chip("Before", selected = before) { before = true }; Chip("After", selected = !before) { before = false } }
-                val noModel = prepared != null && prepared?.foreground == null
-                Toggle(if (noModel) "Remove background (still downloading)" else "Remove background", edits.background) { change(edits.copy(background = it)) }
+                Toggle("Remove background", edits.background) { change(edits.copy(background = it)) }
                 Row(Modifier.fillMaxWidth().clickable { erasing = true; before = false }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Erase", fontSize = 14.5.sp, modifier = Modifier.weight(1f))
                     Muted(listOfNotNull(edits.erased.size.takeIf { it > 0 }?.let { "$it removed" }, "brush".takeIf { brush != null && (brushChanged || edits.brush != null) }).joinToString(" · ") + "  ›")

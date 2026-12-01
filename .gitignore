@@ -6,3 +6,4 @@ local.properties
 .kotlin/
 # a converted bundle holds personal photos
 *.wardrobe.zip
+app/src/main/assets/interactive_segmentation.task

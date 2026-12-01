@@ -66,12 +66,19 @@ data class Material(val name: String, val percent: Int? = null)
 @Serializable
 data class Photo(val file: String, val removeBackground: Boolean = false, val original: String? = null, val edits: PhotoEdits? = null)
 
-/** The photo editor's switches. [erased]: subjects tapped away, by index; [brush]: a painted mask file (white = erased). */
+/**
+ * The photo editor's switches. [erased]: things tapped away (each taken out whole, as found at that spot);
+ * [brush]: a painted mask file (white = erased).
+ */
 @Serializable
 data class PhotoEdits(
     val background: Boolean = true, val straighten: Boolean = true, val brighten: Boolean = false,
-    val erased: List<Int> = emptyList(), val brush: String? = null,
+    val erased: List<Spot> = emptyList(), val brush: String? = null,
 )
+
+/** A point on a photo, as fractions of its width and height. */
+@Serializable
+data class Spot(val x: Float, val y: Float)
 
 @Serializable
 @Entity(tableName = "outfits")

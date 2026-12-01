@@ -16,6 +16,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1"
+        // Phone only (arm64): MediaPipe ships native code for every ABI otherwise.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     buildFeatures {
@@ -52,11 +54,12 @@ dependencies {
     // Loads the photo files into the grid, downsampled and cached.
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.compose.material:material-icons-extended")
-    // Burst photos in the app (several items in a row) and removing backgrounds on the phone.
+    // Burst photos in the app (several items in a row) and removing backgrounds on the phone (MediaPipe on the
+    // CPU: ML Kit's subject segmentation crashed natively in Play services on the Pixel 6a).
     implementation("androidx.camera:camera-camera2:1.4.1")
     implementation("androidx.camera:camera-lifecycle:1.4.1")
     implementation("androidx.camera:camera-view:1.4.1")
-    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+    implementation("com.google.mediapipe:tasks-vision:1.2.3")
     // 16 KB page-aligned native code (Android 15+ warns about the older one Compose pulls in).
     implementation("androidx.graphics:graphics-path:1.0.1")
 

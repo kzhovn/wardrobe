@@ -61,10 +61,12 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 
 ### Photos (35)
 
-- On-device pipeline, all reversible: remove background (ML Kit subject segmentation), erase, straighten
-  (rotate-only), brighten/white balance, crop. Each step is a switch; Revert to original; undo.
-- **Erase**: subject segmentation with multiple subjects gives a mask per subject, so a tap removes e.g. a dress
-  form; a brush and a restore brush for the rest. Erased pixels become transparent (no inpainting).
+- On-device pipeline, all reversible: remove background, erase, straighten (rotate-only), brighten/white
+  balance; trimmed to the garment when the background goes. Each step is a switch; Revert to original; undo.
+  Segmentation is MediaPipe's interactive segmenter on the CPU (the garment = what's at the photo's centre);
+  ML Kit's subject segmentation crashed natively in Play services on the Pixel 6a.
+- **Erase**: a tap takes out whatever is at that spot (e.g. a dress form), tap again to bring it back; a brush
+  and a restore brush for the rest. Erased pixels become transparent (no inpainting).
 
 ### Lists (both can be added to in the app)
 
