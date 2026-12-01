@@ -130,13 +130,19 @@ Fill in mode.
 - Layout: **three-across photo grid**; a names-only list (one or two across, mockup 31) kept as a maybe.
 - Incomplete dot: tiny (5px), the colour of amber the stone (#C8701B).
 
-## Item detail (in progress, mockup 34)
+## Item detail (mockup 35)
 
-- Shows times worn, last worn, cost per wear, worn with (from outfits), the item's outfits, notes, folded
-  imported extras, To do and Retire. Missing completeness fields appear as one-tap chips + N/A.
-- Directions: one long page, tabs (Details / Worn / Photos), or photo first with a pull-up sheet.
-- Photo adjust: before/after, each step a switch (remove background, straighten, brighten/white balance, crop),
-  Revert to original, undo; the original is always kept.
+- **Tabs** (direction B): header with photo (Adjust), name, type · brand, times worn and last worn. Tabs:
+  - **Details**, in sections: About the item (type, brand, colours, pattern, material, size, warmth), Where it's
+    from (how, shop, when, price + cost per wear, de-emphasised), In your wardrobe (clusters, To do, notes),
+    then imported extras folded, Retire at the bottom. A missing field shows one-tap chips + N/A in its row.
+  - **Worn**: wears by month, worn with (from outfits), outfits.
+  - **Photos**.
+- Photo adjust: before/after, each step a switch (remove background, erase, straighten, brighten/white
+  balance, crop), Revert to original, undo; the original is always kept.
+- **Erase** (MVP): ML Kit subject segmentation with multiple subjects gives a mask per subject, so a tap
+  removes e.g. a dress form; a brush and a restore brush for the rest. Erased pixels become transparent, no
+  inpainting.
 
 ## Insights
 
