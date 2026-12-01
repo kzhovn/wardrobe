@@ -12,11 +12,17 @@ fun Item.missing(): List<Missing> = buildList {
     if (brand == null) add(Missing.BRAND)
     if (materials.isEmpty()) add(Missing.MATERIAL)
     if (colours.isEmpty()) add(Missing.COLOUR)
-    if (length == null && Types[type]?.lengths?.isNotEmpty() == true) add(Missing.LENGTH)
+    if (effectiveLength == null && Types[type]?.lengths?.isNotEmpty() == true) add(Missing.LENGTH)
     if (photos.isEmpty() || photos.first().removeBackground) add(Missing.PHOTO)
 }
 
 val Item.retired get() = retiredOn != null
+
+/** Its length, or its type's default (shirts: hip, pants: ankle). */
+val Item.effectiveLength get() = length ?: Types[type]?.defaultLength
+
+/** "Details: none": deliberately no embellishments. */
+const val NONE = "None"
 
 /** Material "N/A": deliberately none known. */
 val Item.materialNa get() = materials.singleOrNull()?.name == NOT_APPLICABLE

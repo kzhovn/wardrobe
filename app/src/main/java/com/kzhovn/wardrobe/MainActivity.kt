@@ -115,14 +115,14 @@ class MainActivity : ComponentActivity() {
                         is Screen.Detail -> {
                             BackHandler { screen = s.back }
                             val item = byId[s.itemId] ?: run { screen = Screen.List; return@Surface }
-                            ItemDetailScreen(item, worn(item, outfits, wears, dates, byId), groups, shops, save,
+                            ItemDetailScreen(item, all, worn(item, outfits, wears, dates, byId), groups, shops, save,
                                 onSaveShop = { scope.launch { dao.saveShop(it) } }, onOpen = { screen = Screen.Detail(it.id, s) })
                         }
                         is Screen.FillIn -> {
                             BackHandler { screen = Screen.List }
                             val item = s.queue.getOrNull(s.index)?.let(byId::get)
                             if (item == null) screen = Screen.List
-                            else FillInScreen(item, s.index, s.queue.size, groups, shops, save,
+                            else FillInScreen(item, all, s.index, s.queue.size, groups, shops, save,
                                 onSaveShop = { scope.launch { dao.saveShop(it) } },
                                 onNext = { screen = s.copy(index = s.index + 1) }, onDone = { screen = Screen.List })
                         }

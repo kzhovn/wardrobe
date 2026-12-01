@@ -57,7 +57,8 @@ import com.kzhovn.wardrobe.model.Section
 import com.kzhovn.wardrobe.model.Types
 import com.kzhovn.wardrobe.model.WHERE_KINDS
 import com.kzhovn.wardrobe.model.formatWhen
-import com.kzhovn.wardrobe.model.materialNa
+import com.kzhovn.wardrobe.model.NONE
+import com.kzhovn.wardrobe.model.effectiveLength
 import com.kzhovn.wardrobe.model.missing
 import com.kzhovn.wardrobe.model.parseWhen
 import java.time.LocalDate
@@ -67,7 +68,7 @@ class Worn(val dates: List<String>, val outfits: List<Pair<String, Outfit>>, val
 
 @Composable
 fun ItemDetailScreen(
-    item: Item, worn: Worn, groups: List<Group>, shops: List<Shop>,
+    item: Item, all: List<Item>, worn: Worn, groups: List<Group>, shops: List<Shop>,
     onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onOpen: (Item) -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
@@ -83,7 +84,7 @@ fun ItemDetailScreen(
         // Each tab starts at its own top.
         androidx.compose.runtime.key(tab) { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             when (tab) {
-                0 -> Details(item, groups, shops, onSave, onSaveShop)
+                0 -> Details(item, all, groups, shops, onSave, onSaveShop)
                 1 -> WornTab(worn, onOpen)
                 else -> item.photos.forEach { p ->
                     ItemPhoto(item, Modifier.fillMaxWidth().aspectRatio(1f).padding(vertical = 8.dp), photo = p.file)
@@ -115,7 +116,7 @@ private fun Header(item: Item, worn: Worn, onPhoto: () -> Unit) {
 private enum class Editing { NAME, TYPE, BRAND, COLOUR, MATERIAL_ADD, WHERE, WHERE_DETAIL, WHEN, PRICE, TAG, NOTES, SIZE, DETAIL_ADD, RETIRE, UNRETIRE }
 
 @Composable
-fun Details(item: Item, groups: List<Group>, shops: List<Shop>, onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, only: Set<Missing>? = null) {
+fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>, onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, only: Set<Missing>? = null) {
     val type = Types[item.type]
     val missing = item.missing()
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -139,31 +140,25 @@ fun Details(item: Item, groups: List<Group>, shops: List<Shop>, onSave: (Item) -
             }
         }
     }
-    if (only == null && (type == null || type.materials != com.kzhovn.wardrobe.model.MaterialList.JEWELLERY)) FieldRow("Pattern") {
-        Chips { (PATTERNS + listOfNotNull(item.pattern).filter { it !in PATTERNS }).forEach { p ->
-            Chip(p, selected = p == item.pattern) { save { it.copy(pattern = if (it.pattern == p) null else p) } }
-        } }
+    val materialList = type?.materials ?: com.kzhovn.wardrobe.model.MaterialList.GARMENT
+    if (only == null && materialList != com.kzhovn.wardrobe.model.MaterialList.JEWELLERY) FieldRow("Pattern") {
+        SuggestField(listOfNotNull(item.pattern), ranked(PATTERNS, all.mapNotNull { it.pattern }),
+            onSelectedTap = { save { it.copy(pattern = null) } }, onPick = { p -> save { it.copy(pattern = p) } })
     }
     if (shows(Missing.MATERIAL)) FieldRow("Material") {
-        val na = item.materialNa
-        Chips {
-            item.materials.filterNot { na }.forEach { m ->
-                Chip(m.name + (m.percent?.let { " $it%" } ?: ""), selected = true) { editMaterial = m }
-            }
-            if (item.materials.isEmpty() || na) {
-                MATERIALS.getValue(type?.materials ?: com.kzhovn.wardrobe.model.MaterialList.GARMENT).take(6).forEach { m ->
-                    Chip(m, missing = Missing.MATERIAL in missing) { save { it.copy(materials = listOf(Material(m))) } }
-                }
-                Chip(NOT_APPLICABLE, selected = na, missing = Missing.MATERIAL in missing) {
-                    save { it.copy(materials = if (na) emptyList() else listOf(Material(NOT_APPLICABLE))) }
-                }
-            }
-            Chip("+ add") { editing = Editing.MATERIAL_ADD }
-        }
+        // Ranked among items using the same material list, so shoes suggest leather and jewellery metals.
+        val inUse = all.filter { (Types[it.type]?.materials ?: com.kzhovn.wardrobe.model.MaterialList.GARMENT) == materialList }
+            .flatMap { it.materials }.map { it.name }.filter { it != NOT_APPLICABLE }
+        SuggestField(item.materials.map { it.name }, ranked(MATERIALS.getValue(materialList), inUse), Missing.MATERIAL in missing,
+            multi = true, special = NOT_APPLICABLE,
+            label = { n -> item.materials.first { it.name == n }.let { m -> m.name + (m.percent?.let { " $it%" } ?: "") } },
+            onSelectedTap = { n -> if (n == NOT_APPLICABLE) save { it.copy(materials = emptyList()) } else editMaterial = item.materials.first { it.name == n } },
+            onPick = { n -> save { it.copy(materials = if (n == NOT_APPLICABLE) listOf(Material(n)) else it.materials.filterNot { m -> m.name == NOT_APPLICABLE } + parseMaterial(n)) } })
     }
     if (shows(Missing.LENGTH) && type != null && type.lengths.isNotEmpty()) FieldRow("Length") {
+        val length = item.effectiveLength
         Chips { type.lengths.forEach { l ->
-            Chip(l, selected = item.length == l, missing = Missing.LENGTH in missing) { save { it.copy(length = if (it.length == l) null else l) } }
+            Chip(l, selected = length == l, missing = Missing.LENGTH in missing) { save { it.copy(length = if (it.length == l) null else l) } }
         } }
     }
     if (only != null && Missing.PHOTO in only) FieldRow("Photo") { Muted("Background still to remove (photo tools come later)") }
@@ -211,31 +206,37 @@ fun Details(item: Item, groups: List<Group>, shops: List<Shop>, onSave: (Item) -
     FieldRow("To do") { Chips { Chip(if (item.todo) "To do ✓" else "To do", selected = item.todo) { save { it.copy(todo = !it.todo) } } } }
     FieldRow("Notes", { editing = Editing.NOTES }) { if (item.notes.isEmpty()) EmptyValue(false) else Text(item.notes) }
 
-    SectionTitle("Other details")
-    val fields = (type?.detailFields.orEmpty()) + "details"
-    fields.forEach { f ->
-        val chosen = item.details[f].orEmpty()
-        val multi = f == "details"
-        FieldRow(DETAIL_LABELS[f] ?: f) {
-            Chips {
-                (DETAIL_CHOICES[f].orEmpty() + chosen.filter { it !in DETAIL_CHOICES[f].orEmpty() }).forEach { v ->
-                    Chip(v, selected = v in chosen) {
-                        save {
-                            val now = when { v in chosen -> chosen - v; multi -> chosen + v; else -> listOf(v) }
-                            it.copy(details = (it.details + (f to now)).filterValues { l -> l.isNotEmpty() })
-                        }
-                    }
-                }
-                if (multi) Chip("+ add") { editing = Editing.DETAIL_ADD }
-            }
+    // Other details and the rarely changed fields, folded until you want them.
+    var moreOpen by remember { mutableStateOf(false) }
+    Text("${if (moreOpen) "▾" else "▸"} MORE", style = Label.copy(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = Palette.ink),
+        modifier = Modifier.fillMaxWidth().clickable { moreOpen = !moreOpen }.padding(top = 16.dp, bottom = 6.dp))
+    if (moreOpen) MoreFields(item, all, ::save) { editing = it }
+    Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
+        if (item.retiredOn == null) TextAction("Retire…") { editing = Editing.RETIRE }
+        else Column(horizontalAlignment = Alignment.End) {
+            Muted("Retired ${formatWhen(item.retiredOn, null)}${item.retireReason?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""}")
+            TextAction("Bring back") { editing = Editing.UNRETIRE }
         }
     }
-    item.extra.forEach { (k, v) ->
-        FieldRow(k) { Row { Text(v, color = Palette.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            Text(" ✕", color = Palette.mute, modifier = Modifier.clickable { save { it.copy(extra = it.extra - k) } }) } }
-    }
 
-    SectionTitle("More")
+    EditDialogs(item, editing, { editing = null }, editMaterial, { editMaterial = null }, shops, onSaveShop, ::save)
+}
+
+@Composable
+private fun MoreFields(item: Item, all: List<Item>, save: ((Item) -> Item) -> Unit, onEdit: (Editing) -> Unit) {
+    val type = Types[item.type]
+    fun setDetail(f: String, values: List<String>) = save { it.copy(details = (it.details + (f to values)).filterValues { l -> l.isNotEmpty() }) }
+    for (f in type?.detailFields.orEmpty()) FieldRow(DETAIL_LABELS[f] ?: f) {
+        val chosen = item.details[f].orEmpty()
+        Chips { DETAIL_CHOICES.getValue(f).forEach { v -> Chip(v, selected = v in chosen) { setDetail(f, if (v in chosen) emptyList() else listOf(v)) } } }
+    }
+    FieldRow("Details") {
+        val chosen = item.details["details"].orEmpty()
+        SuggestField(chosen, ranked(DETAIL_CHOICES.getValue("details"), all.flatMap { it.details["details"].orEmpty() }.filter { it != NONE }),
+            multi = true, special = NONE,
+            onSelectedTap = { v -> setDetail("details", chosen - v) },
+            onPick = { v -> setDetail("details", if (v == NONE) listOf(NONE) else (chosen - NONE + v).distinct()) })
+    }
     if (type?.front == true) FieldRow("Front") {
         Chips { listOf("closes", "open").forEach { f ->
             Chip(f.replaceFirstChar(Char::uppercase), selected = (item.front ?: "closes") == f) { save { it.copy(front = if (f == "closes") null else f) } }
@@ -246,17 +247,11 @@ fun Details(item: Item, groups: List<Group>, shops: List<Shop>, onSave: (Item) -
             Chip(w.replaceFirstChar(Char::uppercase), selected = item.weather == w) { save { it.copy(weather = if (it.weather == w) null else w) } }
         } }
     }
-    FieldRow("Size", { editing = Editing.SIZE }) { if (item.size == null) EmptyValue(false) else Text(item.size) }
-
-    Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
-        if (item.retiredOn == null) TextAction("Retire…") { editing = Editing.RETIRE }
-        else Column(horizontalAlignment = Alignment.End) {
-            Muted("Retired ${formatWhen(item.retiredOn, null)}${item.retireReason?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""}")
-            TextAction("Bring back") { editing = Editing.UNRETIRE }
-        }
+    FieldRow("Size", { onEdit(Editing.SIZE) }) { if (item.size == null) EmptyValue(false) else Text(item.size) }
+    item.extra.forEach { (k, v) ->
+        FieldRow(k) { Row { Text(v, color = Palette.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(" ✕", color = Palette.mute, modifier = Modifier.clickable { save { it.copy(extra = it.extra - k) } }) } }
     }
-
-    EditDialogs(item, editing, { editing = null }, editMaterial, { editMaterial = null }, shops, onSaveShop, ::save)
 }
 
 /** The editing dialogs for [Details]; [editing] / [editMaterial] say which one is open. */

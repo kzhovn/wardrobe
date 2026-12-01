@@ -25,6 +25,8 @@ data class ItemType(
     val section: Section,
     val slots: List<Slot>,
     val lengths: List<String> = emptyList(),
+    /** The length an item has unless you say otherwise (so it never counts as missing). */
+    val defaultLength: String? = null,
     val pockets: Boolean = false,
     val front: Boolean = false,
     val weather: Weather? = null,
@@ -41,7 +43,7 @@ private val DRESS_LENGTHS = listOf("Mini", "Knee", "Midi", "Maxi")
 
 object Types {
     val all = listOf(
-        ItemType("shirts", "Shirts", Section.TOPS, listOf(Slot.TORSO_BASE, Slot.TORSO_MID), TOP_LENGTHS, detailFields = listOf("sleeves")),
+        ItemType("shirts", "Shirts", Section.TOPS, listOf(Slot.TORSO_BASE, Slot.TORSO_MID), TOP_LENGTHS, defaultLength = "Hip", detailFields = listOf("sleeves")),
         ItemType("cardigans", "Cardigans", Section.TOPS, listOf(Slot.TORSO_MID, Slot.TORSO_OUTER), LONG_LENGTHS,
             pockets = true, front = true, detailFields = listOf("sleeves")),
         ItemType("sweaters", "Sweaters", Section.TOPS, listOf(Slot.TORSO_MID, Slot.TORSO_BASE), listOf("Crop", "Hip", "Mid-thigh"),
@@ -50,7 +52,7 @@ object Types {
             pockets = true, front = true, weather = Weather.COLD),
         ItemType("coats", "Coats", Section.OUTERWEAR, listOf(Slot.TORSO_OUTER), LONG_LENGTHS.drop(1),
             pockets = true, front = true, weather = Weather.COLD),
-        ItemType("pants", "Pants", Section.BOTTOMS, listOf(Slot.LEGS), listOf("Cropped", "Ankle", "Full"), pockets = true, detailFields = listOf("fit")),
+        ItemType("pants", "Pants", Section.BOTTOMS, listOf(Slot.LEGS), listOf("Cropped", "Ankle", "Full"), defaultLength = "Ankle", pockets = true, detailFields = listOf("fit")),
         ItemType("skirts", "Skirts", Section.BOTTOMS, listOf(Slot.LEGS), DRESS_LENGTHS, pockets = true),
         ItemType("shorts", "Shorts", Section.BOTTOMS, listOf(Slot.LEGS), pockets = true, weather = Weather.HOT),
         ItemType("dresses", "Dresses", Section.DRESSES, listOf(Slot.TORSO_BASE), DRESS_LENGTHS, pockets = true,

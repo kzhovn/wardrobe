@@ -28,9 +28,9 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 | About | **type** | see `Types and slots`; drives slot, which fields apply, material list |
 | About | **brand** | empty (not entered) / **N/A** (deliberately none) / a name |
 | About | **colours** | main + additional; each a shade (name + hex) and a colour group ("Blue"); detected from the photo, manual wins. Search "blue" matches the group; borderline shades go to whichever group they're closest to (tune later) |
-| About | pattern | solid, floral, stripes, plaid, graphic…; not on jewellery |
+| About | pattern | solid, floral, stripes, plaid, graphic, abstract, polka dot; not on jewellery |
 | About | **materials** | like tags: one or more from the type's list, each with an optional percentage ("Cotton 55% · Polyester 45%"). Jewellery list: "looks like" tones (gold-tone, silver-tone, rose-gold-tone, bronze-tone), metals, stones & such (pearl, amber, enamel, glass…), other |
-| About | **length** | only on types that have one (no N/A); options per type |
+| About | **length** | only on types that have one (no N/A); options per type; shirts default to Hip and pants to Ankle unless set, so they never count as missing |
 | About | **pockets** | good / meh / none / unrated; only on types that can have them |
 | Origin | **where** | a shop (each shop marked secondhand or new once, so "secondhand" is derived; optional location, e.g. the Goodwill on Main St), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New |
 | Origin | **when** | exact date, a month, a year or a range ("Sep 2024", "2024", "2014–2018"); new items default to today |
@@ -39,12 +39,17 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 | In your wardrobe | tags | free, `key:value` allowed |
 | In your wardrobe | **To do** | flag: something to do with it (mend, hem, alter…), details in notes |
 | In your wardrobe | notes | one free field |
-| Other details | sleeves, details, fit, heel | editable chips, only on the types they fit; "+ Add detail" |
+| More | sleeves, fit, heel | chips, only on the types they fit |
+| More | details | embellishments, or an explicit None |
 | More | **front** | closes / open (cardigans, jackets, coats); default closes; drives "buttoned" styling |
 | More | **weather** | Cold / Hot, blank = any weather; coats and jackets autofill Cold, shorts Hot |
 | More | size | free text |
 | — | catch-all | imported fields not modelled yet (sub-type, neckline, necklace style, AI notes, product link): read-only, deletable |
 
+- **Suggestion fields** (pattern, materials, details): while empty they offer the few values most used across the
+  wardrobe, the special value (N/A, None) and "…" for the full list plus free-form entry; once one is picked
+  the suggestions hide and only the picks show (multi-value fields keep a "+").
+- Item detail: Other details and More are one section, **More**, folded by default (with imported extras).
 - Times worn: from the wear log, plus manual increments.
 - **Retire** with a reason (holes, don't like, doesn't fit…); retired items are kept forever.
 - **Complete**: an item is incomplete until each of these has a value: brand (or N/A), material (or N/A),
@@ -120,7 +125,9 @@ first of its slots that's open; dragging moves it to any slot.
   any number per day.
 - **Calendar** (21): month grid, a collage per day; days with several outfits show a tiny +. Tap any past
   day to log or backfill ("+ Log an outfit for <date>", or pick a recent outfit). Under the calendar: the day's
-  collage; one outfit → a small + beside the date; several → ‹ 1 / 2 › and the +.
+  collage; beside the date a + (another outfit that day) and × (remove from this day, confirmed); several → ‹ 1 / 2 ›.
+  The calendar sizes to the screen (six-week months shrink the rows); today's number sits in a teal dot; a TODAY
+  button appears when you're elsewhere. Controls are finger-sized.
 - **Editor** (19–21): collage on top; one row per slot: Torso (base / mid / outer on a second line, centred),
   Legs, Feet, then a folded Accessories row (its thumbnails, or "none", on the right). A + only on completely
   empty rows; tap a row to pick for that slot; drag an item to move it; no hints on filled rows. Tapping an

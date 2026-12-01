@@ -29,7 +29,7 @@ import com.kzhovn.wardrobe.model.missing
 /** Steps through incomplete items, showing only what each one is missing. */
 @Composable
 fun FillInScreen(
-    item: Item, index: Int, total: Int, groups: List<Group>, shops: List<Shop>,
+    item: Item, all: List<Item>, index: Int, total: Int, groups: List<Group>, shops: List<Shop>,
     onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onNext: () -> Unit, onDone: () -> Unit,
 ) {
     // What was missing when this item came up, so a field stays on screen after you fill it.
@@ -49,7 +49,7 @@ fun FillInScreen(
                     Muted(Types[item.type]?.label ?: item.type)
                 }
             }
-            Details(item, groups, shops, onSave, onSaveShop, only = asked)
+            Details(item, all, groups, shops, onSave, onSaveShop, only = asked)
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.End) {
             Button(onClick = onNext) { Text(if (index + 1 < total) "Next" else "Finish") }

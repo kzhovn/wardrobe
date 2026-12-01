@@ -11,6 +11,7 @@ import com.kzhovn.wardrobe.data.Wear
 import com.kzhovn.wardrobe.model.Missing
 import com.kzhovn.wardrobe.model.Search
 import com.kzhovn.wardrobe.model.missing
+import com.kzhovn.wardrobe.model.effectiveLength
 import com.kzhovn.wardrobe.model.wearDates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +32,13 @@ class RulesTest {
         assertEquals(emptyList<Missing>(), skirt.copy(type = "shoes", brand = NOT_APPLICABLE).missing())
         assertEquals(listOf(Missing.BRAND, Missing.PHOTO),
             skirt.copy(type = "shoes", brand = null, photos = listOf(Photo("x", removeBackground = true))).missing())
+    }
+
+    @Test fun shirtsAndPantsHaveADefaultLength() {
+        val shirt = skirt.copy(type = "shirts")
+        assertEquals(emptyList<Missing>(), shirt.missing())
+        assertEquals("Hip", shirt.effectiveLength)
+        assertEquals("Cropped", shirt.copy(type = "pants", length = "Cropped").effectiveLength)
     }
 
     @Test fun searchWordsMatchAnyField() {

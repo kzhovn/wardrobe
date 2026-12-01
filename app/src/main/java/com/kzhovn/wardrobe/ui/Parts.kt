@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -104,3 +107,46 @@ fun EmptyValue(missing: Boolean) = Box(
 
 @Composable
 fun Muted(text: String) = Text(text, color = Palette.mute, fontSize = 13.sp)
+
+/**
+ * A field filled from suggestions (pattern, materials, details). While empty it offers the [ranked] few most
+ * common values, the [special] one (N/A, None) and "…" for everything plus your own; once something is picked
+ * the suggestions step aside and only the picks show. [multi] fields keep a "+" to add more.
+ */
+@Composable
+fun SuggestField(
+    selected: List<String>, ranked: List<String>, missing: Boolean = false, multi: Boolean = false, special: String? = null,
+    label: (String) -> String = { it }, onSelectedTap: (String) -> Unit, onPick: (String) -> Unit,
+) {
+    var all by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Chips {
+        selected.forEach { Chip(label(it), selected = true) { onSelectedTap(it) } }
+        if (selected.isEmpty()) {
+            ranked.take(5).forEach { Chip(it, missing = missing) { onPick(it) } }
+            special?.let { Chip(it, missing = missing) { onPick(it) } }
+            Chip("…", missing = missing) { all = true }
+        } else if (multi && selected != listOfNotNull(special)) Chip("+") { all = true }
+    }
+    if (all) AllChoicesDialog(ranked.filterNot { it in selected }, { onPick(it); all = false }) { all = false }
+}
+
+@Composable
+private fun AllChoicesDialog(choices: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                Chips { choices.forEach { c -> Chip(c) { onPick(c) } } }
+                androidx.compose.material3.OutlinedTextField(text, { text = it }, singleLine = true, placeholder = { Text("Something else") },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton({ if (text.isNotBlank()) onPick(text.trim()) else onDismiss() }) { Text("Add") } },
+        dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** Values in use across the wardrobe first (most used first), then the starting list. */
+fun ranked(starting: List<String>, inUse: List<String>): List<String> =
+    (inUse.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } + starting).distinct()

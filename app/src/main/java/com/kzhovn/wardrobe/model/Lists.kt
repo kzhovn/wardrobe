@@ -19,7 +19,7 @@ val MATERIALS = mapOf(
         "Rhinestone", "Enamel", "Gemstone", "Beads", "Wood", "Resin", "Plastic", "Leather", "Fabric"),
 )
 
-val PATTERNS = listOf("Solid", "Stripes", "Plaid", "Floral", "Graphic", "Abstract", "Polka dot", "Animal print")
+val PATTERNS = listOf("Solid", "Stripes", "Plaid", "Floral", "Graphic", "Abstract", "Polka dot")
 
 /** "Where" values that aren't shops. */
 val WHERE_KINDS = listOf("Gift", "Handmade", "Inherited", "Swapped", "Borrowed", "Secondhand", "New")
