@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     var screen by remember { mutableStateOf<Screen>(Screen.Log) }
                     // The calendar's chosen day, kept while you go into the editor and back.
                     var day by remember { mutableStateOf(LocalDate.now()) }
+                    val listState = remember { com.kzhovn.wardrobe.ui.ItemListState() }
                     val scope = rememberCoroutineScope()
                     val save: (Item) -> Unit = { scope.launch { dao.update(it) } }
 
@@ -95,7 +96,7 @@ class MainActivity : ComponentActivity() {
                                     onNew = { d -> screen = Screen.Editor(Outfit(UUID.randomUUID().toString()), d, isNew = true) },
                                     onWearAgain = { o, d -> scope.launch { dao.insertWear(Wear(outfitId = o.id, date = d.toString())) } },
                                     onRemove = { w -> scope.launch { dao.deleteWear(w) } })
-                                else ItemListScreen(all, groups, onOpen = { screen = Screen.Detail(it.id, Screen.List) },
+                                else ItemListScreen(listState, all, groups, onOpen = { screen = Screen.Detail(it.id, Screen.List) },
                                     onFillIn = { screen = Screen.FillIn(it.map { i -> i.id }, 0) })
                             }
                             BottomBar(s) { screen = it }

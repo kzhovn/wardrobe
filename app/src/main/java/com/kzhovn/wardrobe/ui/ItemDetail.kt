@@ -129,7 +129,7 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
         FieldRow("Name", { editing = Editing.NAME }) { Text(item.name) }
         FieldRow("Type", { editing = Editing.TYPE }) { Text(type?.label ?: item.type) }
     }
-    if (shows(Missing.BRAND)) FieldRow("Brand", { editing = Editing.BRAND }) { if (item.brand == null) EmptyValue(true) else Text(item.brand) }
+    if (only == null) FieldRow("Brand", { editing = Editing.BRAND }) { if (item.brand == null) EmptyValue(false) else Text(item.brand) }
     if (shows(Missing.COLOUR)) FieldRow("Colour", { editing = Editing.COLOUR }) {
         if (item.colours.isEmpty()) EmptyValue(true)
         else Chips {
@@ -145,11 +145,11 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
         SuggestField(listOfNotNull(item.pattern), ranked(PATTERNS, all.mapNotNull { it.pattern }),
             onSelectedTap = { save { it.copy(pattern = null) } }, onPick = { p -> save { it.copy(pattern = p) } })
     }
-    if (shows(Missing.MATERIAL)) FieldRow("Material") {
+    if (only == null) FieldRow("Material") {
         // Ranked among items using the same material list, so shoes suggest leather and jewellery metals.
         val inUse = all.filter { (Types[it.type]?.materials ?: com.kzhovn.wardrobe.model.MaterialList.GARMENT) == materialList }
             .flatMap { it.materials }.map { it.name }.filter { it != NOT_APPLICABLE }
-        SuggestField(item.materials.map { it.name }, ranked(MATERIALS.getValue(materialList), inUse), Missing.MATERIAL in missing,
+        SuggestField(item.materials.map { it.name }, ranked(MATERIALS.getValue(materialList), inUse),
             multi = true, special = NOT_APPLICABLE,
             label = { n -> item.materials.first { it.name == n }.let { m -> m.name + (m.percent?.let { " $it%" } ?: "") } },
             onSelectedTap = { n -> if (n == NOT_APPLICABLE) save { it.copy(materials = emptyList()) } else editMaterial = item.materials.first { it.name == n } },

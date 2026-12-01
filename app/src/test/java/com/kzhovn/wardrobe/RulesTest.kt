@@ -3,7 +3,6 @@ package com.kzhovn.wardrobe
 import com.kzhovn.wardrobe.data.Colour
 import com.kzhovn.wardrobe.data.Item
 import com.kzhovn.wardrobe.data.Material
-import com.kzhovn.wardrobe.data.NOT_APPLICABLE
 import com.kzhovn.wardrobe.data.Outfit
 import com.kzhovn.wardrobe.data.OutfitItem
 import com.kzhovn.wardrobe.data.Photo
@@ -28,10 +27,10 @@ class RulesTest {
     @Test fun completeness() {
         assertEquals(listOf(Missing.LENGTH), skirt.missing())
         assertEquals(emptyList<Missing>(), skirt.copy(length = "Knee").missing())
-        // N/A counts as filled; a type with no length never asks for one.
-        assertEquals(emptyList<Missing>(), skirt.copy(type = "shoes", brand = NOT_APPLICABLE).missing())
-        assertEquals(listOf(Missing.BRAND, Missing.PHOTO),
-            skirt.copy(type = "shoes", brand = null, photos = listOf(Photo("x", removeBackground = true))).missing())
+        // A type with no length never asks for one; brand and material are optional.
+        assertEquals(emptyList<Missing>(), skirt.copy(type = "shoes", brand = null, materials = emptyList()).missing())
+        assertEquals(listOf(Missing.COLOUR, Missing.PHOTO),
+            skirt.copy(type = "shoes", colours = emptyList(), photos = listOf(Photo("x", removeBackground = true))).missing())
     }
 
     @Test fun shirtsAndPantsHaveADefaultLength() {

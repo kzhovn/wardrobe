@@ -5,12 +5,10 @@ import com.kzhovn.wardrobe.data.NOT_APPLICABLE
 import com.kzhovn.wardrobe.data.Outfit
 import com.kzhovn.wardrobe.data.Wear
 
-/** The fields an item needs (or an explicit N/A) to count as complete. Never required to save. */
-enum class Missing { BRAND, MATERIAL, COLOUR, LENGTH, PHOTO }
+/** The fields an item needs to count as complete. Never required to save. */
+enum class Missing { COLOUR, LENGTH, PHOTO }
 
 fun Item.missing(): List<Missing> = buildList {
-    if (brand == null) add(Missing.BRAND)
-    if (materials.isEmpty()) add(Missing.MATERIAL)
     if (colours.isEmpty()) add(Missing.COLOUR)
     if (effectiveLength == null && Types[type]?.lengths?.isNotEmpty() == true) add(Missing.LENGTH)
     if (photos.isEmpty() || photos.first().removeBackground) add(Missing.PHOTO)

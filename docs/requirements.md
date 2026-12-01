@@ -52,10 +52,11 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 - Item detail: Other details and More are one section, **More**, folded by default (with imported extras).
 - Times worn: from the wear log, plus manual increments.
 - **Retire** with a reason (holes, don't like, doesn't fit…); retired items are kept forever.
-- **Complete**: an item is incomplete until each of these has a value: brand (or N/A), material (or N/A),
-  colour (autofilled), length (where the type has one), photo with background removed. In lists: a tiny dot,
-  the colour of amber the stone (#C8701B). In forms: the missing field itself is outlined in a quiet amber
-  (underline on an empty input, borders on its chips; 40). `incomplete` search filter. **Fill in** mode steps
+- **Complete**: an item is incomplete until it has a colour (autofilled), a length (where the type has one and
+  no default) and a photo with the background removed. Brand and material are optional (N/A still available).
+  In lists: a tiny dot, the colour of amber the stone (#C8701B). In forms: the missing field itself is outlined
+  in a quiet amber (underline on an empty input, borders on its chips; 40). `incomplete` search filter. **Fill
+  in** mode (with Skip) steps
   through incomplete items showing only the missing fields.
 
 ### Photos (35)
@@ -157,6 +158,7 @@ first of its slots that's open; dragging moves it to any slot.
 - Group as "MAIN ▾" in the header. Type chips: "All ▾" + a few common types; "All ▾" opens the type sheet:
   All, then section headings that are filters themselves (Tops, Outerwear, Bottoms, Dresses, Shoes &
   socks, Jewellery, Accessories) with their types under them, counts, packed into two columns (33).
+- Going into an item and back keeps the search, group, type filter and scroll position.
 - Say "pants", never "trousers".
 
 ## Item detail (35, 41–43)

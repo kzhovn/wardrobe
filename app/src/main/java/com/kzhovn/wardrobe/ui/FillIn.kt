@@ -52,6 +52,7 @@ fun FillInScreen(
             Details(item, all, groups, shops, onSave, onSaveShop, only = asked)
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.End) {
+            if (index + 1 < total) androidx.compose.material3.TextButton(onClick = onNext) { Text("Skip") }
             Button(onClick = onNext) { Text(if (index + 1 < total) "Next" else "Finish") }
         }
     }

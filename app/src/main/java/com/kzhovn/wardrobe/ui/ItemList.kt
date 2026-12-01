@@ -68,16 +68,24 @@ sealed interface TypeFilter {
     }
 }
 
+/** The list's search, group, type and scroll, kept while you go into an item and back. */
+class ItemListState {
+    var query by mutableStateOf("")
+    var group by mutableStateOf<String?>("Main")
+    var filter by mutableStateOf<TypeFilter>(TypeFilter.All)
+    val grid = androidx.compose.foundation.lazy.grid.LazyGridState()
+}
+
 /** A few common types stay on screen next to the type chip. */
 private val QUICK = listOf(TypeFilter.OfSection(Section.TOPS), TypeFilter.OfType("pants"),
     TypeFilter.OfSection(Section.DRESSES), TypeFilter.OfType("skirts"))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ItemListScreen(items: List<Item>, groups: List<Group>, onOpen: (Item) -> Unit, onFillIn: (List<Item>) -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableStateOf<String?>(groups.firstOrNull()?.name) }
-    var filter by remember { mutableStateOf<TypeFilter>(TypeFilter.All) }
+fun ItemListScreen(state: ItemListState, items: List<Item>, groups: List<Group>, onOpen: (Item) -> Unit, onFillIn: (List<Item>) -> Unit) {
+    var query by state::query
+    var group by state::group
+    var filter by state::filter
     var groupMenu by remember { mutableStateOf(false) }
     var typeSheet by remember { mutableStateOf(false) }
 
@@ -111,7 +119,7 @@ fun ItemListScreen(items: List<Item>, groups: List<Group>, onOpen: (Item) -> Uni
             item { Chip("${filter.label} ▾", selected = true) { typeSheet = true } }
             items(QUICK.filter { it != filter }) { q -> Chip(q.label) { filter = q } }
         }
-        LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp, 4.dp, 12.dp, 24.dp),
+        LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f), state = state.grid, contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp, 4.dp, 12.dp, 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(shown, key = { it.id }) { item -> GridTile(item) { onOpen(item) } }
         }
