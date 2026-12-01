@@ -42,8 +42,8 @@ Fill in mode.
   - **To do** flag: something to do with it (mend, hem, alter…), details in notes
   - **catch-all**: imported fields we don't model (sleeve length, neckline, style, embellishments, AI notes…),
     shown read-only, editable/deletable
-- **Complete** (never mandatory): an item is marked incomplete until each of these has a value or an explicit
-  N/A: brand, material, colour (autofilled), length (dresses, skirts, trousers, coats, jackets, cardigans),
+- **Complete** (never mandatory): an item is marked incomplete until each of these has a value (brand and
+  material can also be an explicit N/A; length and closes can't, they only appear on types that have them): brand, material, colour (autofilled), length (dresses, skirts, trousers, coats, jackets, cardigans),
   closes (cardigans, jackets, coats, vests; a guess from the name counts), photo with background removed.
   Not part of it: pockets, size, source, cost, dates. Shown as a dot; `incomplete` search filter; **Fill in**
   mode steps through incomplete items showing only the missing fields as one-tap chips + N/A.
