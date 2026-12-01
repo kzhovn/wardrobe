@@ -60,6 +60,17 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
 - **Erase**: subject segmentation with multiple subjects gives a mask per subject, so a tap removes e.g. a dress
   form; a brush and a restore brush for the rest. Erased pixels become transparent (no inpainting).
 
+### Lists (both can be added to in the app)
+
+- **Colour groups**: Black, Grey, White, Cream, Brown, Red, Orange, Yellow, Green, Blue (incl. navy and most
+  teals), Purple, Pink, Gold, Silver. Each colour also keeps its exact shade.
+- **Materials, garments**: Cotton, Linen, Wool, Cashmere, Silk, Polyester, Rayon/viscose, Modal, Nylon,
+  Elastane, Acrylic, Down; Denim, Jersey, Chiffon, Satin, Lace. ("Cotton blend" imports as Cotton.)
+- **Materials, shoes and bags**: Leather, Faux leather, Suede, Canvas, Rubber, Mesh, Fabric, Synthetic.
+- **Materials, jewellery**: looks like Gold-tone, Silver-tone, Rose-gold-tone, Bronze-tone; metals Gold,
+  Gold-filled, Gold-plated, Silver, Sterling silver, Brass, Copper, Steel; stones & such Pearl, Amber, Glass,
+  Crystal, Rhinestone, Enamel, Gemstone, Beads; other Wood, Resin, Plastic, Leather, Fabric.
+
 ## Types and slots
 
 Slots hold **one** item or **stack**. A second item in a one-item slot is allowed (it's a log), it just shows
