@@ -21,7 +21,7 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 - A one-off converter (script, runs on the desktop) from the OpenWardrobe export to a bundle, following the
   import table. Check: counts match (277 items minus dropped, 100 outfits, 55+ wear entries), spot-check 20
   items by hand.
-- Done when: the phone holds all my data.
+- Done when: the phone holds all my data. **Done 2026-11-30** (277 items, 100 outfits, 55 wears, 282 photos).
 
 ### 2 · Item list and item detail (read-mostly)
 - Three-across grid, search box with filters, group switcher, type chips + type sheet.
