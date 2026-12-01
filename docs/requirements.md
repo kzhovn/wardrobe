@@ -135,7 +135,8 @@ Fill in mode.
   Bracelets, Other), Accessories (Scarves, Hair, Hats, Bags, Belts, Gloves). Say "pants", never "trousers".
   The separate Search tab is folded in: the bottom bar is Outfits / Items. Searching narrows in place.
 - Layout: **three-across photo grid**; a names-only list (one or two across, mockup 31) kept as a maybe.
-- Incomplete dot: tiny (5px), the colour of amber the stone (#C8701B).
+- Incomplete dot in lists: tiny (5px), the colour of amber the stone (#C8701B). In forms the missing field itself
+  gets the amber: an underline on an empty input, amber borders on its chips (mockup 40, option 2).
 
 ## Item detail (mockup 35)
 
@@ -158,7 +159,7 @@ Fill in mode.
   "Save & next photo").
 - Review screen: the photo is processed while you look (background removed, straightened, colours found); type
   guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
-  length where relevant (amber dot when empty, never required), groups (Main by default, add more), then
+  length where relevant (amber outline on the empty field or its chips, never required), groups (Main by default, add more), then
   **Origin**: where, when (today
   filled in), price. Under More: front (closes by default), weather (autofilled where the type implies it), size, notes.
 - From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
