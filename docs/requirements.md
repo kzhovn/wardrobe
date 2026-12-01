@@ -29,8 +29,9 @@ Fill in mode.
     (teal) go to whichever group they cluster with; tune the boundaries later.
   - materials: primary + secondary
   - pattern (solid, floral, stripes…)
-  - **source** (purchased, gift, inherited, handmade, swapped, borrowed), **secondhand** yes/no,
-    where bought, purchase date (exact, or estimated to a month or a year: "Sep 2024", "2024"), cost →
+  - **origin**: one **where** field: a shop (each shop is marked secondhand or new, so "secondhand" is
+    derived, not entered), or Gift / Handmade / Inherited / Swapped / Borrowed, or just Secondhand / New when
+    the shop isn't known; purchase date (exact, or estimated to a month or a year: "Sep 2024", "2024"), cost →
     **cost per wear**
   - **weather**: Cold / Hot, blank = any weather (the default); coats and jackets autofill Cold, shorts Hot.
     Search `weather:cold`.
@@ -135,8 +136,8 @@ Fill in mode.
 ## Item detail (mockup 35)
 
 - **Tabs** (direction B): header with photo (Adjust), name, type · brand, times worn and last worn. Tabs:
-  - **Details**, in sections: About the item (type, brand, colours, pattern, material, size, warmth), Where it's
-    from (how, shop, when, price + cost per wear, de-emphasised), In your wardrobe (clusters, To do, notes),
+  - **Details**, in sections: About (type, brand, colours, pattern, material, size, weather), Origin (where,
+    when, price + cost per wear, de-emphasised), In your wardrobe (clusters, To do, notes),
     then imported extras folded, Retire at the bottom. A missing field shows one-tap chips + N/A in its row.
   - **Worn**: wears by month, worn with (from outfits), outfits.
   - **Photos**.
@@ -153,8 +154,8 @@ Fill in mode.
   "Save & next photo").
 - Review screen: the photo is processed while you look (background removed, straightened, colours found); type
   guessed, name suggested from type + colour (or kept as typed). Shown up front: type, colour, brand, material,
-  length/closes where relevant (amber dot when empty, never required), then **Where it's from**: how, shop,
-  when (today filled in), price. Under More: weather (autofilled where the type implies it), size, notes.
+  length/closes where relevant (amber dot when empty, never required), then **Origin**: where, when (today
+  filled in), price. Under More: weather (autofilled where the type implies it), size, notes.
 - From a name: brand and type parsed (a known-brands/type-words lookup), a silhouette until a photo is added.
 
 ## Insights
@@ -183,9 +184,8 @@ named by its blob path with `/` → `__`). 277 items, 115 outfits, wear history 
 | Title, size, primary/secondary material, pattern | same |
 | Brand (incl. "N/A") | brand, N/A kept as N/A |
 | Main / Additional colour (group + shade + hex) | colours |
-| Source, Secondhand | source, secondhand |
+| Source, Secondhand, personal tag `source:X` | where: the shop if tagged (marked secondhand per the flag), else Gift/Handmade/…, else Secondhand/New |
 | Purchase price, `costValue`, purchase date | cost, purchase date |
-| Personal tag `source:X` | where bought |
 | Personal tag `pockets` | pockets: unrated |
 | Other personal tags, item occasions | tags |
 | Seasons | weather: Summer → Hot, Winter → Cold, else blank |
