@@ -147,6 +147,15 @@ Fill in mode.
   removes e.g. a dress form; a brush and a restore brush for the rest. Erased pixels become transparent, no
   inpainting.
 
+## Adding an item (mockup 36)
+
+- Way in: + opens a small menu (photo / gallery, one or many / just a name), or goes straight to the camera
+  with a name field on it (open).
+- One short review screen: the photo is processed while you look (background removed, straightened, colours
+  found); type guessed, name suggested from type + colour (or kept as typed); only completeness fields are
+  shown, with an amber dot when empty, never required; everything else under "More". Save, or Save & add
+  another. From a name: brand and type parsed, a silhouette until a photo is added.
+
 ## Insights
 
 - Items frequently worn together (co-occurrence, ranked by lift so everyday shoes don't top everything).
