@@ -127,7 +127,16 @@ Fill in mode.
   Dresses, Activewear (incl. swimwear), Shoes & socks (Shoes, Socks & tights), Jewellery (Necklaces, Rings,
   Bracelets, Other), Accessories (Scarves, Hair, Hats, Bags, Belts, Gloves). Say "pants", never "trousers".
   The separate Search tab is folded in: the bottom bar is Outfits / Items. Searching narrows in place.
-- Layout: three-across photo grid, or a list (one or two across) with names only; no brand, wear counts or dates.
+- Layout: **three-across photo grid**; a names-only list (one or two across, mockup 31) kept as a maybe.
+- Incomplete dot: tiny (5px), the colour of amber the stone (#C8701B).
+
+## Item detail (in progress, mockup 34)
+
+- Shows times worn, last worn, cost per wear, worn with (from outfits), the item's outfits, notes, folded
+  imported extras, To do and Retire. Missing completeness fields appear as one-tap chips + N/A.
+- Directions: one long page, tabs (Details / Worn / Photos), or photo first with a pull-up sheet.
+- Photo adjust: before/after, each step a switch (remove background, straighten, brighten/white balance, crop),
+  Revert to original, undo; the original is always kept.
 
 ## Insights
 
