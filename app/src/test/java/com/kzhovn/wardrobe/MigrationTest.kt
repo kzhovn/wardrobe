@@ -4,7 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.kzhovn.wardrobe.data.MIGRATION_1_2
+import com.kzhovn.wardrobe.data.MIGRATIONS
 import com.kzhovn.wardrobe.data.WardrobeDb
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -23,7 +23,7 @@ import java.io.File
 // migrated schema against the current entities and throws on any mismatch.
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
-    @Test fun `v1 database migrates keeping its items`() {
+    @Test fun `v1 database migrates keeping its items and outfits`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = context.getDatabasePath("migration-test.db").apply { parentFile?.mkdirs(); delete() }
         val schema = Json.parseToJsonElement(File("schemas/com.kzhovn.wardrobe.data.WardrobeDb/1.json").readText())
@@ -37,11 +37,13 @@ class MigrationTest {
             schema.getValue("setupQueries").jsonArray.forEach { db.execSQL(it.jsonPrimitive.content) }
             db.execSQL("INSERT INTO items (id, name, type, colours, materials, groups, tags, todo, notes, details, extra, photos, extraWears) " +
                 "VALUES ('a', 'kept', 'pants', '[]', '[]', '[]', '[]', 0, '', '{}', '{}', '[]', 0)")
+            db.execSQL("""INSERT INTO outfits (id, items, notes, tags) VALUES ('o', '[{"itemId":"a","slot":"HAIR"}]', '', '[]')""")
             db.version = 1
         }
-        val room = Room.databaseBuilder(context, WardrobeDb::class.java, file.path).addMigrations(MIGRATION_1_2).allowMainThreadQueries().build()
+        val room = Room.databaseBuilder(context, WardrobeDb::class.java, file.path).addMigrations(*MIGRATIONS).allowMainThreadQueries().build()
         val item = runBlocking { room.dao().items().first() }.single()
         assertEquals("kept", item.name); assertNull(item.swap)
+        assertEquals("HEAD", runBlocking { room.dao().outfits().first() }.single().items.single().slot)
         room.close()
     }
 }

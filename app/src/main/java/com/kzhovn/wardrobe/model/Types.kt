@@ -3,8 +3,8 @@ package com.kzhovn.wardrobe.model
 /** Where an item goes in an outfit. [stacks]: several items are normal there (a cardigan over a shirt). */
 enum class Slot(val stacks: Boolean) {
     TORSO_BASE(false), TORSO_MID(true), TORSO_OUTER(false), LEGS(true), FEET(false), SOCKS(false),
-    NECKLACE(true), PIN(true), HANDS(true), WRIST(true), HAIR(true),
-    EARS(false), HEAD(false), SCARF(false), BELT(false), BAG(false),
+    NECKLACE(true), PIN(true), HANDS(true), WRIST(true), HEAD(true),
+    EARS(false), SCARF(false), BELT(false), BAG(false),
 }
 
 enum class Section(val label: String) {
@@ -65,7 +65,7 @@ object Types {
         ItemType("bracelets", "Bracelets", Section.JEWELLERY, listOf(Slot.WRIST), materials = MaterialList.JEWELLERY),
         ItemType("jewellery_other", "Other", Section.JEWELLERY, listOf(Slot.PIN, Slot.EARS), materials = MaterialList.JEWELLERY),
         ItemType("scarves", "Scarves", Section.ACCESSORIES, listOf(Slot.SCARF, Slot.TORSO_MID, Slot.TORSO_OUTER)),
-        ItemType("hair", "Hair", Section.ACCESSORIES, listOf(Slot.HAIR)),
+        ItemType("hair", "Hair", Section.ACCESSORIES, listOf(Slot.HEAD)),
         ItemType("hats", "Hats", Section.ACCESSORIES, listOf(Slot.HEAD)),
         ItemType("bags", "Bags", Section.ACCESSORIES, listOf(Slot.BAG), materials = MaterialList.SHOES_BAGS),
         ItemType("belts", "Belts", Section.ACCESSORIES, listOf(Slot.BELT), materials = MaterialList.SHOES_BAGS),

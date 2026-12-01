@@ -321,7 +321,7 @@ def place(entries, by_id):
         else:
             slot = {'coats': 'TORSO_OUTER', 'pants': 'LEGS', 'skirts': 'LEGS', 'shorts': 'LEGS', 'shoes': 'FEET',
                     'necklaces': 'NECKLACE', 'rings': 'HANDS', 'gloves': 'HANDS', 'bracelets': 'WRIST',
-                    'scarves': 'SCARF', 'hair': 'HAIR', 'hats': 'HEAD', 'bags': 'BAG', 'belts': 'BELT'}[typ]
+                    'scarves': 'SCARF', 'hair': 'HEAD', 'hats': 'HEAD', 'bags': 'BAG', 'belts': 'BELT'}[typ]
         order = MID_ORDER.get(typ, 0) if slot == 'TORSO_MID' else (0 if typ == 'socks_tights' else 1) if slot == 'LEGS' else 0
         out.append({k: v for k, v in {'itemId': iid, 'slot': slot, 'order': order, 'placement': pos}.items() if v is not None})
     return out

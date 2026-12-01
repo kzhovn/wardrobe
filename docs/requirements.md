@@ -92,8 +92,8 @@ two. "Also wearing" holds only slotless items.
 | Legs | stack | tights/leggings → skirt/pants/shorts (a dress ghosts here) |
 | Feet | one | |
 | Socks | one | |
-| Necklace, Pin, Hands, Wrist, Hair | stack | |
-| Ears, Head, Scarf, Belt, Bag | one | |
+| Necklace, Pin, Hands, Wrist, Head (hats and hair things) | stack | |
+| Ears, Scarf, Belt, Bag | one | |
 
 | Group | Type | Slots (first = default) | Length options | Also |
 |---|---|---|---|---|

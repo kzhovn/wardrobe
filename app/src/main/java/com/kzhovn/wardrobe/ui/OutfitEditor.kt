@@ -73,11 +73,11 @@ import java.util.Locale
 
 private val MAIN_ROWS = listOf(Slot.TORSO_BASE, Slot.TORSO_MID, Slot.TORSO_OUTER, Slot.LEGS, Slot.FEET)
 private val ACCESSORY_ROWS = listOf(Slot.SOCKS, Slot.NECKLACE, Slot.SCARF, Slot.PIN, Slot.HANDS, Slot.WRIST,
-    Slot.EARS, Slot.HEAD, Slot.HAIR, Slot.BELT, Slot.BAG)
+    Slot.EARS, Slot.HEAD, Slot.BELT, Slot.BAG)
 private val SLOT_LABELS = mapOf(Slot.TORSO_BASE to "base", Slot.TORSO_MID to "mid", Slot.TORSO_OUTER to "outer",
     Slot.LEGS to "Legs", Slot.FEET to "Feet", Slot.SOCKS to "Socks", Slot.NECKLACE to "Necklace", Slot.SCARF to "Scarf",
     Slot.PIN to "Pin", Slot.HANDS to "Hands", Slot.WRIST to "Wrist", Slot.EARS to "Ears", Slot.HEAD to "Head",
-    Slot.HAIR to "Hair", Slot.BELT to "Belt", Slot.BAG to "Bag")
+    Slot.BELT to "Belt", Slot.BAG to "Bag")
 
 /** What the picker is for: one slot, replacing an item (or adding alongside it), or "+ Add item". */
 private sealed interface Picking {

@@ -66,7 +66,15 @@ val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) = db.execSQL("ALTER TABLE items ADD COLUMN swap TEXT")
 }
 
-@Database(entities = [Item::class, Outfit::class, Wear::class, Shop::class, Group::class], version = 2)
+/** Hair merged into Head: outfits that put something in Hair move it there. */
+val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) =
+        db.execSQL("UPDATE outfits SET items = REPLACE(items, '\"slot\":\"HAIR\"', '\"slot\":\"HEAD\"')")
+}
+
+val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+
+@Database(entities = [Item::class, Outfit::class, Wear::class, Shop::class, Group::class], version = 3)
 @TypeConverters(Converters::class)
 abstract class WardrobeDb : RoomDatabase() {
     abstract fun dao(): WardrobeDao
@@ -76,7 +84,7 @@ abstract class WardrobeDb : RoomDatabase() {
 
         fun get(context: Context): WardrobeDb = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, WardrobeDb::class.java, "wardrobe.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(*MIGRATIONS)
                 .build().also { instance = it }
         }
     }

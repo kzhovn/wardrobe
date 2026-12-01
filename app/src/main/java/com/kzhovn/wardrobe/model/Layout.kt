@@ -176,14 +176,16 @@ fun layoutOutfit(outfit: Outfit, byId: Map<String, Item>, metrics: Map<String, M
         val y = when { dress != null -> waist; tuck > 0 -> L!!.y; else -> baseBottom } - h / 2
         put(i, 0f, y, if (tuck > 0) legsZ + 0.05f else 30.5f, h = h, w = w)
     }
-    for (i in slot(Slot.HAIR) + slot(Slot.EARS)) {
+    // Head holds hats and hair things alike; hair clips and earrings sit at the left shoulder.
+    val (hats, hair) = slot(Slot.HEAD).partition { it.type == "hats" }
+    for (i in hair + slot(Slot.EARS)) {
         val w = if (m(i)!!.ar <= 1) 0.2f * U else 0.2f * U / m(i)!!.ar
         put(i, -baseW / 2 + w, -0.06f * U, 85f, w = w)
     }
 
     // 9. Hats: a sun hat above the head, others up and right of the outermost collar. Pins on a chosen item,
     // else the outermost layer.
-    for (i in slot(Slot.HEAD)) {
+    for (i in hats) {
         val sun = "sun hat" in i.title() || "straw" in i.title()
         val w = (if (sun) 0.85f else 0.5f) * U; val h = w * m(i)!!.ar
         val host = layers.lastOrNull()
