@@ -62,7 +62,7 @@ fun FullScreenCollage(
     var selected by remember { mutableStateOf<String?>(null) }
     var armed by remember { mutableStateOf(false) }
     // What the current page drew, for hit testing; not state, it's written while drawing.
-    val last = remember { arrayOf(Triple(emptyList<Drawn>(), 1f, 1f)) }
+    val last = remember { arrayOf<Laid?>(null) }
 
     fun change(f: (Outfit) -> Outfit) {
         val d = draft ?: return
@@ -70,7 +70,7 @@ fun FullScreenCollage(
         draft = f(d)
     }
     // Hand placement works on placements: freeze what's drawn first if anything is still laid out automatically.
-    fun placedDraft(d: Outfit) = if (d.items.any { it.placement == null }) last[0].let { (dr, w, h) -> d.placed(dr, w, h) } else d
+    fun placedDraft(d: Outfit) = if (d.items.any { it.placement == null }) last[0]?.let { d.placed(it) } ?: d else d
     fun moveSelected(f: (com.kzhovn.wardrobe.data.Placement, Outfit) -> com.kzhovn.wardrobe.data.Placement) {
         val id = selected ?: return
         val d = placedDraft(draft ?: return)
@@ -98,21 +98,21 @@ fun FullScreenCollage(
             Collage(o, byId, Modifier.fillMaxSize().padding(horizontal = 12.dp)
                 .then(if (draft != null && page == pager.currentPage) Modifier
                     .pointerInput(Unit) {
-                        detectTapGestures { at -> selected = last[0].first.filter { it.contains(at) }.maxByOrNull { it.z }?.item?.id }
+                        detectTapGestures { at -> selected = last[0]?.drawn.orEmpty().filter { it.contains(at) }.maxByOrNull { it.z }?.item?.id }
                     }
                     .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); armed = true } }
                     .pointerInput(Unit) {
                         detectTransformGestures { _, pan, zoom, rotation ->
                             if (selected == null) return@detectTransformGestures
                             if (armed) { draft?.let { undo += it }; armed = false }
-                            val (_, w, h) = last[0]
+                            val s = last[0]?.frame?.s ?: return@detectTransformGestures
                             moveSelected { p, _ ->
-                                p.copy(x = p.x + 100 * pan.x / w, y = p.y + 100 * pan.y / h, scale = p.scale * zoom, rotate = p.rotate + rotation)
+                                p.copy(x = p.x + 100 * pan.x / s, y = p.y + 100 * pan.y / s, scale = p.scale * zoom, rotate = p.rotate + rotation)
                             }
                         }
                     } else Modifier),
                 selected = selected.takeIf { draft != null && page == pager.currentPage },
-                onLaidOut = { d, w, h -> if (page == pager.currentPage) last[0] = Triple(d, w, h) })
+                onLaidOut = { if (page == pager.currentPage) last[0] = it })
         }
         if (draft != null) {
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {

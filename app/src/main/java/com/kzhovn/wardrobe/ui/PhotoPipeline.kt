@@ -150,22 +150,20 @@ object PhotoPipeline {
         return if (e.background) cropToGarment(out) else out
     }
 
-    /** Grey-world white balance and a stretch of the garment's brightness to its 1st–99th percentile. */
+    /**
+     * A light touch: white balance from the brightest pixels (at most 8% per channel, so a teal coat stays teal) and
+     * brightness lifted until the garment's highlights reach near white (at most 25%). No contrast stretch.
+     */
     private fun brighten(px: IntArray, a: FloatArray) {
         val on = px.indices.filter { a[it] > 0.5f }.ifEmpty { return }
-        val mean = DoubleArray(3)
-        for (i in on) for (c in 0..2) mean[c] += (px[i] shr (16 - 8 * c) and 255).toDouble()
-        for (c in 0..2) mean[c] /= on.size
-        val grey = mean.average()
-        val gain = DoubleArray(3) { c -> if (mean[c] > 1) (grey / mean[c]).coerceIn(0.8, 1.25) else 1.0 }
-        val lum = on.map { i -> (0..2).sumOf { c -> (px[i] shr (16 - 8 * c) and 255) * gain[c] } / 3 }.sorted()
-        val lo = lum[lum.size / 100]; val hi = lum[lum.size * 99 / 100].coerceAtLeast(lo + 1)
+        fun ch(p: Int, c: Int) = (p shr (16 - 8 * c) and 255).toDouble()
+        val top = DoubleArray(3) { c -> on.map { ch(px[it], c) }.sorted()[on.size * 99 / 100] }
+        val white = top.average()
+        val gain = DoubleArray(3) { c -> if (top[c] > 1) (white / top[c]).coerceIn(0.92, 1.08) else 1.0 }
+        val lift = (240 / (top.indices.maxOf { top[it] * gain[it] }).coerceAtLeast(1.0)).coerceIn(1.0, 1.25)
         for (i in px.indices) {
             var rgb = 0
-            for (c in 0..2) {
-                val v = ((px[i] shr (16 - 8 * c) and 255) * gain[c] - lo) * 255 / (hi - lo)
-                rgb = rgb or (v.toInt().coerceIn(0, 255) shl (16 - 8 * c))
-            }
+            for (c in 0..2) rgb = rgb or ((ch(px[i], c) * gain[c] * lift).toInt().coerceIn(0, 255) shl (16 - 8 * c))
             px[i] = (px[i] and 0xff000000.toInt()) or rgb
         }
     }

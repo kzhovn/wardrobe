@@ -44,7 +44,8 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 - Styling sheet (tucked, buttoned, shawl, pin on); full screen + Adjust (manual overrides on top of auto).
 - Done when: new outfits lay themselves out acceptably without touching them. **Built 2026-11-30**: `model/Layout.kt`
   (pure, tested in `LayoutTest`), photo shapes measured on the phone and kept in `metrics.txt`; imported and
-  hand-placed outfits keep their positions (stored as % of the box, so they stretch with its shape).
+  hand-placed outfits keep their positions, kept in a square frame fitted to each box (so a collage
+  looks the same in the calendar, the panel and full screen).
 
 ### 5 · Adding items
 - + menu, CameraX burst, gallery multi-pick, review screen, name parsing (brand list + type words).
