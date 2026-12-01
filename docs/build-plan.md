@@ -1,0 +1,61 @@
+# Wardrobe tracker: build plan
+
+Phone app first (MVP), in steps that each leave something usable on the phone. Requirements:
+`docs/requirements.md`.
+
+## Stack
+
+- One Android app module, Kotlin + Jetpack Compose, Room, same conventions as Raspberry. No `:core`/server
+  split until a web app exists; keep the rules (slots, layout, completeness, search parsing) in a plain-Kotlin
+  package with no Android imports so they can move to a shared module later and are unit-testable on the JVM.
+- On-device ML: ML Kit Subject Segmentation (background removal, erase), CameraX (burst capture).
+- Photos stored as files; edits stored as settings on top of the original.
+
+## Steps
+
+### 1 · Data model, export format, import
+- Room schema for items, photos, types, groups, outfits, outfit items (slot, stack order, styling, manual
+  position), wear entries, shops.
+- The export format (zip of JSON + photos), with a written spec; app-side export and import.
+- A one-off converter (script, runs on the desktop) from the OpenWardrobe export to that format, following the
+  import table. Check: counts match (277 items minus dropped, 100 outfits, 55+ wear entries), spot-check 20
+  items by hand.
+- Done when: the phone holds all my data and can export it again unchanged.
+
+### 2 · Item list and item detail (read-mostly)
+- Three-across grid, search box with filters, group switcher, type chips + type sheet.
+- Item detail tabs (Details, Worn, Photos), editing every field, completeness and the amber hints, retire.
+- Fill in mode.
+- Done when: I can browse, search and fix up my imported wardrobe instead of OpenWardrobe.
+
+### 3 · Outfit log and editor
+- Calendar with per-day collages (using imported manual positions at first), day switcher, backfill.
+- Editor: slot rows, picker (open slots first, groups), replace / add alongside, drag between rows.
+- Wear log, times worn, worn with.
+- Done when: I log every day in this app.
+
+### 4 · Automatic collage layout
+- Port `docs/mockups/layout_prototype.py` to Kotlin (pure functions: items + slots + styling → placements).
+- Garment cropping and silhouette profiles computed once per photo and cached.
+- Unit tests: the outfits from mockups 05–12 as fixtures, asserting the hard rules (nothing over 80% covered,
+  bags not above the shoulders, shoes position by legs length) rather than exact pixels.
+- Styling sheet (tucked, buttoned, shawl, pin on); full screen + Adjust (manual overrides on top of auto).
+- Done when: new outfits lay themselves out acceptably without touching them.
+
+### 5 · Adding items
+- + menu, CameraX burst, gallery multi-pick, review screen, name parsing (brand list + type words).
+- Photo pipeline: background removal, straighten, colour extraction (k-means on the masked pixels → shade +
+  colour group), brighten; Adjust photo screen with switches, revert, undo; Erase (tap a subject, brushes).
+- Run background removal on the 35 imported photos that still have one.
+- Done when: adding a new garment takes a photo and a couple of taps.
+
+### 6 · Insights and polish
+- Interchangeable groups, cost per wear, worn-with ranking by lift.
+- Groups management, shops (secondhand/new, locations), length triage for the 10 imported garments.
+- Visual style pass against mockups 27 and 40; accessibility check (contrast of the quiet amber).
+
+## Open questions to settle while building
+
+- Colour group boundaries (teal and other borderline shades).
+- Material lists per type (fibres; shoes and bags: leather, suede, canvas…).
+- Which imported "Fit issues jail" / "Purgatory" items become To do, retired or tags (by hand, step 2).
