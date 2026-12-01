@@ -120,7 +120,8 @@ Fill in mode.
 ## Item list (in progress, mockups 28–29)
 
 - One search box that also takes filters; a short row of **type chips** ("All ▾", then a few common types) for
-  one-tap filtering; "All ▾" opens a compact sheet of every type with counts (mockup 31); cluster as "MAIN ▾" in the header; incomplete items get a small soft
+  one-tap filtering; "All ▾" opens a sheet of every type with counts, one per line under stacked headings, packed
+  into two columns (mockup 32); cluster as "MAIN ▾" in the header; incomplete items get a small soft
   **amber dot**. Types: Tops, Dresses, Activewear (incl. swimwear) ungrouped; Layers: Cardigans,
   Sweaters, Jackets (incl. vests), Coats; Bottoms: Pants, Skirts, Shorts; Shoes & socks: Shoes, Socks & tights;
   Jewellery: Necklaces, Rings, Bracelets, Other; Accessories: Scarves, Hair, Hats, Bags, Belts, Gloves. A group
