@@ -9,8 +9,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +87,8 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
     var saving by remember { mutableStateOf(false) }
     var redraw by remember { mutableIntStateOf(0) }
     var problem by remember { mutableStateOf<String?>(null) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
 
     LaunchedEffect(original) {
         prepared = PhotoPipeline.prepare(context, original)
@@ -111,7 +119,7 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                 modifier = Modifier.clickable(onClick = onCancel).padding(8.dp))
             Text("DONE", style = Label.copy(fontSize = 12.sp, color = Palette.accent, fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.clickable(enabled = !saving) {
-                    if (erasing) { erasing = false; return@clickable }
+                    if (erasing) { erasing = false; zoom = 1f; pan = Offset.Zero; return@clickable }
                     saving = true
                     scope.launch {
                         val brushFile = if (brushChanged) brush?.let { PhotoPipeline.saveBitmap(context, it) } else edits.brush
@@ -121,52 +129,73 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                     }
                 }.padding(8.dp))
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).background(Palette.soft)) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).background(Palette.soft).clipToBounds()) {
             val p = prepared
             val bmp = shown
             if (before && !erasing) AsyncImage(photoFile(context, original), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             else if (bmp != null) {
-                Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                // Erase zooms (two fingers pinch and pan) for fine work; the photo is drawn scaled by [zoom] from
+                // the top-left corner, then moved by [pan].
+                Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer {
+                    if (erasing) { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y; transformOrigin = TransformOrigin(0f, 0f) }
+                }, contentScale = ContentScale.Fit)
                 if (erasing && p != null) {
-                    // Where the photo sits in the box (fitted), to map a finger to the photo's pixels.
+                    // Where the photo sits in the box (fitted, then zoomed), to map a finger to the photo's pixels.
                     val bw = constraints.maxWidth.toFloat(); val bh = constraints.maxHeight.toFloat()
                     val s = minOf(bw / bmp.width, bh / bmp.height)
                     val ox = (bw - bmp.width * s) / 2; val oy = (bh - bmp.height * s) / 2
-                    fun toPhoto(o: Offset) = Offset((o.x - ox) / s, (o.y - oy) / s)
-                    val stroke = remember { mutableStateListOf<Offset>() }
-                    Canvas(Modifier.fillMaxSize()
-                        .pointerInput(tool) {
-                            if (tool == 0) detectTapGestures { at ->
-                                val q = toPhoto(at)
-                                val x = q.x.toInt(); val y = q.y.toInt()
-                                if (x !in 0 until bmp.width || y !in 0 until bmp.height) return@detectTapGestures
-                                // Tapping something already erased brings it back; anything else is taken out whole.
-                                val back = edits.erased.firstOrNull { p.mask(it)[y * bmp.width + x] > 0.5f }
-                                change(edits.copy(erased = if (back != null) edits.erased - back
-                                    else edits.erased + com.kzhovn.wardrobe.data.Spot(q.x / bmp.width, q.y / bmp.height)))
-                            }
+                    fun toPhoto(o: Offset) = Offset(((o.x - pan.x) / zoom - ox) / s, ((o.y - pan.y) / zoom - oy) / s)
+                    fun tap(at: Offset) {
+                        val q = toPhoto(at)
+                        val x = q.x.toInt(); val y = q.y.toInt()
+                        if (x !in 0 until bmp.width || y !in 0 until bmp.height) return
+                        // Tapping something already erased brings it back; anything else is taken out whole.
+                        val back = edits.erased.firstOrNull { p.mask(it)[y * bmp.width + x] > 0.5f }
+                        change(edits.copy(erased = if (back != null) edits.erased - back
+                            else edits.erased + com.kzhovn.wardrobe.data.Spot(q.x / bmp.width, q.y / bmp.height)))
+                    }
+                    fun paint(points: List<Offset>) {
+                        change(edits, copyBrush = true)
+                        val paint = Paint().apply {
+                            // The brush keeps its size on screen, so zooming in paints finer.
+                            strokeWidth = size / (s * zoom); style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+                            color = android.graphics.Color.WHITE; isAntiAlias = true
+                            if (tool == 2) xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
                         }
-                        .pointerInput(tool, size) {
-                            if (tool != 0) detectDragGestures(
-                                onDragStart = { stroke.clear(); stroke += it },
-                                onDrag = { c, _ -> stroke += c.position },
-                                onDragEnd = {
-                                    change(edits, copyBrush = true)
-                                    val canvas = Canvas(brushFor(p))
-                                    val paint = Paint().apply {
-                                        strokeWidth = size / s; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
-                                        color = android.graphics.Color.WHITE; isAntiAlias = true
-                                        if (tool == 2) xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-                                    }
-                                    val path = android.graphics.Path()
-                                    stroke.map(::toPhoto).forEachIndexed { i, o -> if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
-                                    if (stroke.size == 1) path.lineTo(toPhoto(stroke[0]).x + 0.1f, toPhoto(stroke[0]).y)
-                                    canvas.drawPath(path, paint)
-                                    brushChanged = true; stroke.clear(); redraw++
-                                })
-                        }) {
+                        val path = android.graphics.Path()
+                        points.map(::toPhoto).forEachIndexed { i, o -> if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+                        if (points.size == 1) path.lineTo(toPhoto(points[0]).x + 0.1f, toPhoto(points[0]).y)
+                        Canvas(brushFor(p)).drawPath(path, paint)
+                        brushChanged = true; redraw++
+                    }
+                    val stroke = remember { mutableStateListOf<Offset>() }
+                    Canvas(Modifier.fillMaxSize().pointerInput(tool, size, bmp) {
+                        // Two fingers zoom and pan; one finger taps or paints.
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            var zooming = false; var moved = false
+                            stroke.clear(); stroke += down.position
+                            do {
+                                val ev = awaitPointerEvent()
+                                if (ev.changes.count { it.pressed } >= 2) {
+                                    zooming = true; stroke.clear()
+                                    val c = ev.calculateCentroid()
+                                    val z = (zoom * ev.calculateZoom()).coerceIn(1f, 8f)
+                                    pan = if (z == 1f) Offset.Zero else c - (c - pan) * (z / zoom) + ev.calculatePan()
+                                    zoom = z
+                                } else if (!zooming) ev.changes.firstOrNull { it.pressed }?.let { c ->
+                                    if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                                    if (tool != 0) stroke += c.position
+                                }
+                                ev.changes.forEach { it.consume() }
+                            } while (ev.changes.any { it.pressed })
+                            if (!zooming) { if (tool == 0) { if (!moved) tap(down.position) } else paint(stroke.toList()) }
+                            stroke.clear()
+                        }
+                    }) {
                         for (i in 1 until stroke.size) drawLine(if (tool == 2) Palette.accent else Color.Red.copy(alpha = 0.5f), stroke[i - 1], stroke[i], size, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                     }
+                    if (zoom > 1f) Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { Chip("1×") { zoom = 1f; pan = Offset.Zero } }
                 }
             }
             if (bmp == null || saving) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.accent)
