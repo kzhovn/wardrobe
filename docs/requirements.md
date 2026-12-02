@@ -65,9 +65,9 @@ that need a chain), hair styling, names-only item list (31) as an alternative la
   balance; trimmed to the garment when the background goes. Each step is a switch; Revert to original; undo.
   Segmentation is MediaPipe's interactive segmenter on the CPU (the garment = what's at the photo's centre);
   ML Kit's subject segmentation crashed natively in Play services on the Pixel 6a.
-- **Erase**: a tap takes out whatever is at that spot (e.g. a dress form), tap again to bring it back; a brush
-  and a restore brush for the rest (the brush keeps its size on screen). Two fingers pinch and pan to zoom in for
-  fine work; 1× resets. Erased pixels become transparent (no inpainting).
+- **Erase**: a tap takes out whatever is at that spot (e.g. a dress form), tap again to bring it back; Erase and
+  Restore brushes for the rest (a brush keeps its size on screen); ✥ Move drags the zoomed photo around, and two
+  fingers pinch and pan in any tool, never painting. ↺ UNDO steps back one tap or stroke; 1× resets the zoom. Erased pixels become transparent (no inpainting).
 
 ### Lists (both can be added to in the app)
 

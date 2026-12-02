@@ -78,11 +78,13 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
     // The brush mask lives in memory while editing; it's written out on Done.
     var brush by remember { mutableStateOf<Bitmap?>(null) }
     var brushChanged by remember { mutableStateOf(false) }
-    val undo = remember { mutableStateListOf<Pair<PhotoEdits, Bitmap?>>() }
+    // Each step back: the switches, and for a brush stroke the brush as it was (possibly none yet).
+    class Step(val edits: PhotoEdits, val brushed: Boolean, val brush: Bitmap?)
+    val undo = remember { mutableStateListOf<Step>() }
     var shown by remember { mutableStateOf<Bitmap?>(null) }
     var before by remember { mutableStateOf(false) }
     var erasing by remember { mutableStateOf(false) }
-    var tool by remember { mutableIntStateOf(0) }   // 0 tap a subject, 1 brush, 2 restore brush
+    var tool by remember { mutableIntStateOf(0) }   // 0 tap a subject, 1 erase brush, 2 restore brush, 3 move
     var size by remember { mutableFloatStateOf(40f) }
     var saving by remember { mutableStateOf(false) }
     var redraw by remember { mutableIntStateOf(0) }
@@ -99,7 +101,7 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
         shown = withContext(Dispatchers.Default) { PhotoPipeline.render(p, edits, brush, forErase = erasing) }
     }
     fun change(new: PhotoEdits, copyBrush: Boolean = false) {
-        undo += edits to (if (copyBrush) brush?.copy(Bitmap.Config.ARGB_8888, true) else null)
+        undo += Step(edits, copyBrush, if (copyBrush) brush?.copy(Bitmap.Config.ARGB_8888, true) else null)
         if (undo.size > 12) undo.removeAt(0)
         edits = new
     }
@@ -107,12 +109,13 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
 
     Column(Modifier.fillMaxSize().background(Color.White)) {
         Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp, 12.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("↺", fontSize = 20.sp, color = if (undo.isEmpty()) Palette.rule else Palette.accent,
+            Text(if (erasing) "↺ UNDO" else "↺", style = Label.copy(fontSize = if (erasing) 12.sp else 20.sp, fontWeight = FontWeight.SemiBold,
+                color = if (undo.isEmpty()) Palette.rule else Palette.accent),
                 modifier = Modifier.clickable(enabled = undo.isNotEmpty()) {
-                    val (e, b) = undo.removeAt(undo.lastIndex)
-                    if (b != null) { brush = b; brushChanged = true }
-                    edits = e; redraw++
-                }.padding(end = 14.dp))
+                    val step = undo.removeAt(undo.lastIndex)
+                    if (step.brushed) { brush = step.brush; brushChanged = true }
+                    edits = step.edits; redraw++
+                }.padding(end = 14.dp, top = 6.dp, bottom = 6.dp))
             Text(if (erasing) "ERASE" else "ADJUST PHOTO", style = Label.copy(fontSize = 14.sp, color = Palette.ink, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.weight(1f))
             if (!erasing) Text("CANCEL", style = Label.copy(fontSize = 12.sp, color = Palette.mute),
@@ -170,7 +173,7 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                     }
                     val stroke = remember { mutableStateListOf<Offset>() }
                     Canvas(Modifier.fillMaxSize().pointerInput(tool, size, bmp) {
-                        // Two fingers zoom and pan; one finger taps or paints.
+                        // Two fingers zoom and pan; one finger taps, paints, or with Move drags the photo around.
                         awaitEachGesture {
                             val down = awaitFirstDown()
                             var zooming = false; var moved = false
@@ -185,11 +188,14 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
                                     zoom = z
                                 } else if (!zooming) ev.changes.firstOrNull { it.pressed }?.let { c ->
                                     if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
-                                    if (tool != 0) stroke += c.position
+                                    when (tool) {
+                                        3 -> if (zoom > 1f) pan += c.position - c.previousPosition
+                                        1, 2 -> stroke += c.position
+                                    }
                                 }
                                 ev.changes.forEach { it.consume() }
                             } while (ev.changes.any { it.pressed })
-                            if (!zooming) { if (tool == 0) { if (!moved) tap(down.position) } else paint(stroke.toList()) }
+                            if (!zooming) when (tool) { 0 -> if (!moved) tap(down.position); 1, 2 -> paint(stroke.toList()) }
                             stroke.clear()
                         }
                     }) {
@@ -204,9 +210,10 @@ fun PhotoEditor(photo: Photo, onDone: (Photo, List<Colour>) -> Unit, onCancel: (
             problem?.let { Text(it, color = Palette.amber, fontSize = 13.sp) }
             if (erasing) {
                 Chips {
-                    listOf("Tap to remove", "Brush", "Restore brush").forEachIndexed { i, t -> Chip(t, selected = tool == i) { tool = i } }
+                    listOf("Tap to remove", "Erase", "Restore", "✥ Move").forEachIndexed { i, t -> Chip(t, selected = tool == i) { tool = i } }
                 }
                 if (tool == 0) Muted("Tap something to remove it; tap again to bring it back.")
+                else if (tool == 3) Muted("Drag to move around; pinch to zoom. Nothing is erased.")
                 else Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("SIZE", style = Label, modifier = Modifier.padding(end = 12.dp))
                     Slider(size, { size = it }, valueRange = 10f..120f, modifier = Modifier.weight(1f))
