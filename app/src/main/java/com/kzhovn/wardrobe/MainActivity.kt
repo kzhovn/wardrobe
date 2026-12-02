@@ -170,8 +170,7 @@ class MainActivity : ComponentActivity() {
                             com.kzhovn.wardrobe.ui.FullScreenCollage(sorted, start, outfitsById, byId,
                                 onShowing = { day = LocalDate.parse(it.date); screen = Screen.Full(it.id) }, onClose = { screen = Screen.Log },
                                 onEdit = { o, d -> screen = Screen.Editor(o, d, isNew = false, back = s) },
-                                onOpenItem = { screen = Screen.Detail(it.id, s) },
-                                onSave = { scope.launch { dao.saveOutfit(it) } })
+                                onOpenItem = { screen = Screen.Detail(it.id, s) })
                         }
                         is Screen.Detail -> {
                             BackHandler { screen = s.back }

@@ -1,9 +1,29 @@
 package com.kzhovn.wardrobe.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -122,3 +142,58 @@ fun Collage(outfit: Outfit, byId: Map<String, Item>, modifier: Modifier = Modifi
         }
     }
 }
+
+/**
+ * A collage you place things on by hand (mockup 44, 2A): tap a garment to pick it (dotted outline, a small toolbar
+ * under it), drag and pinch it, tap empty space to let go. [onChange] gets the new outfit and whether it starts a
+ * new undo step (the first move of each gesture, or a toolbar tap).
+ */
+@Composable
+fun AdjustableCollage(
+    outfit: Outfit, byId: Map<String, Item>, selected: String?, onSelect: (String?) -> Unit,
+    onChange: (Outfit, Boolean) -> Unit, modifier: Modifier = Modifier,
+) {
+    var laid by remember { mutableStateOf<Laid?>(null) }
+    var armed by remember { mutableStateOf(false) }
+    val now = rememberUpdatedState(outfit)
+    val picked = rememberUpdatedState(selected)
+    // Hand placement works on placements: what's still laid out automatically is frozen as drawn first.
+    fun move(step: Boolean, f: (Placement, Outfit) -> Placement) {
+        val id = picked.value ?: return
+        val o = now.value.let { o -> if (o.items.any { it.placement == null }) laid?.let { o.placed(it) } ?: o else o }
+        onChange(o.copy(items = o.items.map { if (it.itemId == id && it.placement != null) it.copy(placement = f(it.placement, o)) else it }), step)
+    }
+    BoxWithConstraints(modifier) {
+        Collage(outfit, byId, Modifier.fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures { at -> onSelect(laid?.drawn.orEmpty().filter { it.contains(at) }.maxByOrNull { it.z }?.item?.id) } }
+            .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); armed = true } }
+            .pointerInput(Unit) {
+                detectTransformGestures { _, pan, zoom, rotation ->
+                    val s = laid?.frame?.s ?: return@detectTransformGestures
+                    if (picked.value == null) return@detectTransformGestures
+                    move(armed) { p, _ -> p.copy(x = p.x + 100 * pan.x / s, y = p.y + 100 * pan.y / s, scale = p.scale * zoom, rotate = p.rotate + rotation) }
+                    armed = false
+                }
+            },
+            selected = selected, onLaidOut = { if (laid !== it) laid = it })
+        val d = laid?.drawn?.firstOrNull { it.item.id == selected }
+        if (d != null) with(LocalDensity.current) {
+            val g = d.garment.translate(d.x, d.y)
+            val w = 210.dp.toPx()
+            val x = (g.center.x - w / 2).coerceIn(0f, maxOf(0f, constraints.maxWidth - w))
+            val y = minOf(g.bottom + 6.dp.toPx(), constraints.maxHeight - 40.dp.toPx())
+            Row(Modifier.offset { IntOffset(x.toInt(), y.toInt()) }.zIndex(1000f).shadow(4.dp, RoundedCornerShape(10.dp))
+                .background(Color.White, RoundedCornerShape(10.dp)).padding(2.dp)) {
+                ToolbarButton("⇡") { move(true) { p, o -> p.copy(z = o.items.maxOf { it.placement?.z ?: 0 } + 1) } }
+                ToolbarButton("⇣") { move(true) { p, o -> p.copy(z = o.items.minOf { it.placement?.z ?: 0 } - 1) } }
+                ToolbarButton("⟲ AUTO") { onChange(outfit.copy(items = outfit.items.map { it.copy(placement = null) }), true); onSelect(null) }
+                ToolbarButton("✕") { onSelect(null) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolbarButton(text: String, onClick: () -> Unit) =
+    Text(text, style = Label.copy(fontSize = 12.sp, color = Palette.accent, fontWeight = FontWeight.SemiBold),
+        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp))

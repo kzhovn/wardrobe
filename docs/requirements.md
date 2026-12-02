@@ -150,8 +150,9 @@ first of its slots that's open; dragging moves it to any slot.
   above the head); then scaled to fill the frame. Hard rules: nothing transparent, no item more than 80% covered.
 - Tapping a day's collage opens the editor; ⤢ FULL there saves and opens full screen. The picker has "+ NEW" to
   make an item (camera, gallery or name, then its review) that goes straight into the outfit.
-- **Full screen** (20): from the editor; swipe between days; items along the bottom. **Adjust**: tap a garment
-  (thin dotted outline), drag, pinch to resize/rotate, forward/back, Auto layout, undo.
+- **Adjust** (44, 2A), on the editor's collage itself: tap a garment (thin dotted outline, its row lights up, a
+  small toolbar under it: forward, back, Auto layout, let go), drag, pinch to resize/rotate; ↺ in the header
+  undoes. **Full screen** (20): from the editor; swipe between days; items along the bottom; just for looking.
 
 ## Item list (28–33)
 
@@ -172,6 +173,9 @@ first of its slots that's open; dragging moves it to any slot.
     under More.
   - **Worn**: wears by month, worn with (computed from outfits), the item's outfits.
   - **Photos**.
+- Text fields (name, brand, size, location, when, price, tags, notes) edit in their own row (44, 1A): an input in
+  place with earlier values as chips (most used first, narrowing as you type), N/A or Today where they apply;
+  return or a chip saves, and tapping away keeps what was typed.
 
 ## Adding an item (37–40)
 

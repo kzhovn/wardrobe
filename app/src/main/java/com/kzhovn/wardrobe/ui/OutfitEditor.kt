@@ -33,6 +33,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -107,6 +108,9 @@ fun OutfitEditorScreen(
     var outfit by remember { mutableStateOf(initial) }
     var picking by remember { mutableStateOf<Picking?>(null) }
     var creating by remember { mutableStateOf<Creating?>(null) }
+    // Placing by hand on the collage: the garment picked, and the outfit as it was before each move.
+    var selected by remember { mutableStateOf<String?>(null) }
+    val undo = remember { mutableStateListOf<Outfit>() }
     when (val c = creating) {
         is Creating.Camera -> {
             CameraScreen(single = true, onDone = { creating = Creating.Review(c.slot, it.first(), null) }, onCancel = { creating = null })
@@ -138,20 +142,23 @@ fun OutfitEditorScreen(
                 Text(date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)).uppercase(),
                     style = Label.copy(fontSize = 14.sp, color = Palette.ink, fontWeight = FontWeight.SemiBold))
                 Spacer(Modifier.weight(1f))
+                if (undo.isNotEmpty()) Text("↺", fontSize = 20.sp, color = Palette.accent,
+                    modifier = Modifier.clickable { outfit = undo.removeAt(undo.lastIndex) }.padding(horizontal = 10.dp))
                 // Full screen (and Adjust) work on the saved outfit, so this saves first.
                 if (onFullScreen != null && outfit.items.isNotEmpty()) Text("⤢ FULL", style = Label.copy(fontSize = 12.sp, color = Palette.accent),
                     modifier = Modifier.clickable { onFullScreen(outfit) }.padding(6.dp, 6.dp, 14.dp, 6.dp))
                 Text("SAVE", style = Label.copy(fontSize = 12.sp, color = Palette.accent, fontWeight = FontWeight.SemiBold),
                     modifier = Modifier.clickable { onSave(outfit) }.padding(6.dp))
             }
-            Collage(outfit, byId, Modifier.padding(horizontal = 12.dp).fillMaxWidth().aspectRatio(1.35f)
-                .clip(RoundedCornerShape(10.dp)).border(1.dp, Palette.rule, RoundedCornerShape(10.dp)))
+            AdjustableCollage(outfit, byId, selected, { selected = it }, { o, step -> if (step) undo += outfit; outfit = o },
+                Modifier.padding(horizontal = 12.dp).fillMaxWidth().aspectRatio(1.35f)
+                    .clip(RoundedCornerShape(10.dp)).border(1.dp, Palette.rule, RoundedCornerShape(10.dp)))
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), enabled = dragging == null).padding(top = 8.dp, bottom = 80.dp)) {
                 HorizontalDivider(color = Palette.rule)
                 val rows = MAIN_ROWS + if (accessoriesOpen) ACCESSORY_ROWS else emptyList()
                 for (slot in rows) {
                     if (slot == ACCESSORY_ROWS.first()) AccessoriesHeader(outfit, byId, open = true) { accessoriesOpen = false }
-                    SlotRow(slot, outfit, byId, dragging, rowBounds,
+                    SlotRow(slot, outfit, byId, dragging, rowBounds, selected,
                         onPick = { picking = Picking.ForSlot(slot) }, onItem = { picking = Picking.Replacing(it) },
                         onDragStart = { id, at -> dragging = id; dragAt = at }, onDrag = { dragAt += it },
                         onDragEnd = {
@@ -215,7 +222,7 @@ private fun AccessoriesHeader(outfit: Outfit, byId: Map<String, Item>, open: Boo
 
 @Composable
 private fun SlotRow(
-    slot: Slot, outfit: Outfit, byId: Map<String, Item>, dragging: String?, rowBounds: MutableMap<Slot, Rect>,
+    slot: Slot, outfit: Outfit, byId: Map<String, Item>, dragging: String?, rowBounds: MutableMap<Slot, Rect>, selected: String?,
     onPick: () -> Unit, onItem: (String) -> Unit,
     onDragStart: (String, Offset) -> Unit, onDrag: (Offset) -> Unit, onDragEnd: () -> Unit,
 ) {
@@ -238,7 +245,9 @@ private fun SlotRow(
                 here.forEach { oi ->
                     val item = byId[oi.itemId] ?: return@forEach
                     var origin by remember { mutableStateOf(Offset.Zero) }
+                    // The garment picked on the collage lights up its row.
                     Row(Modifier.alpha(if (dragging == item.id) 0.3f else 1f)
+                        .background(if (selected == item.id) Palette.accent.copy(alpha = 0.12f) else Color.Transparent, RoundedCornerShape(8.dp))
                         .onGloballyPositioned { origin = it.positionInRoot() }
                         .pointerInput(item.id) {
                             detectDragGesturesAfterLongPress(

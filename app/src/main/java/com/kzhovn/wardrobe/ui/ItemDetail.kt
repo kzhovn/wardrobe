@@ -126,9 +126,11 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
     fun save(f: (Item) -> Item) = onSave(f(item))
 
     fun shows(m: Missing) = only == null || m in only
+    val close = { editing = null }
+    fun open(e: Editing) = { editing = e }
     if (only == null) {
         SectionTitle("About")
-        FieldRow("Name", { editing = Editing.NAME }) { Text(item.name) }
+        TextRow("Name", editing == Editing.NAME, open(Editing.NAME), close, item.name, { v -> v?.let { n -> save { it.copy(name = n) } } }) { Text(item.name) }
         // A new item picks its type from the common ones right here.
         if (isNew) FieldRow("Type") {
             val common = all.groupingBy { it.type }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
@@ -140,7 +142,9 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
             }
         } else FieldRow("Type", { editing = Editing.TYPE }) { Text(type?.label ?: item.type) }
     }
-    if (shows(Missing.BRAND)) FieldRow("Brand", { editing = Editing.BRAND }) { if (item.brand == null) EmptyValue(false) else Text(item.brand) }
+    if (shows(Missing.BRAND)) TextRow("Brand", editing == Editing.BRAND, open(Editing.BRAND), close, item.brand?.takeIf { it != NOT_APPLICABLE },
+        { v -> save { it.copy(brand = v) } }, suggestions = ranked(emptyList(), all.mapNotNull { it.brand }.filter { it != NOT_APPLICABLE }),
+        special = "N/A" to NOT_APPLICABLE) { if (item.brand == null) EmptyValue(false) else Text(item.brand) }
     if (shows(Missing.COLOUR)) FieldRow("Colour", { editing = Editing.COLOUR }) {
         if (item.colours.isEmpty()) EmptyValue(true)
         else Chips {
@@ -192,11 +196,23 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
             if (shop != null) Text("  ${if (shop.secondhand) "secondhand" else "new"}", color = Palette.mute, fontSize = 11.sp)
         }
     }
-    if (item.where != null) FieldRow(if (shop != null) "Location" else "From", { editing = Editing.WHERE_DETAIL }) {
+    if (item.where != null) TextRow(if (shop != null) "Location" else "From", editing == Editing.WHERE_DETAIL, open(Editing.WHERE_DETAIL), close,
+        item.whereDetail, { v ->
+            save { it.copy(whereDetail = v) }
+            if (v != null && shop != null && v !in shop.locations) onSaveShop(shop.copy(locations = shop.locations + v))
+        }, suggestions = shop?.locations ?: ranked(emptyList(), all.filter { it.where == item.where }.mapNotNull { it.whereDetail })) {
         if (item.whereDetail == null) EmptyValue(false) else Text(item.whereDetail)
     }
-    FieldRow("When", { editing = Editing.WHEN }) { formatWhen(item.whenFrom, item.whenTo)?.let { Text(it) } ?: EmptyValue(false) }
-    FieldRow("Price", { editing = Editing.PRICE }) {
+    TextRow("When", editing == Editing.WHEN, open(Editing.WHEN), close, formatWhen(item.whenFrom, item.whenTo), { v ->
+        val (f, t) = v?.let(::parseWhen) ?: (null to null)
+        save { it.copy(whenFrom = f, whenTo = t) }
+    }, special = "Today" to formatWhen(LocalDate.now().toString(), null)!!,
+        check = { if (parseWhen(it) == null) "Try “Sep 2024”, “2024” or “2014–2018”." else null }) {
+        formatWhen(item.whenFrom, item.whenTo)?.let { Text(it) } ?: EmptyValue(false)
+    }
+    TextRow("Price", editing == Editing.PRICE, open(Editing.PRICE), close, item.price?.let { "%.2f".format(it) },
+        { v -> save { it.copy(price = v?.removePrefix("$")?.toDoubleOrNull()) } }, keyboard = KeyboardType.Decimal,
+        check = { if (it.removePrefix("$").toDoubleOrNull() == null) "A number, like 27.50" else null }) {
         if (item.price == null) EmptyValue(false)
         else Row(verticalAlignment = Alignment.CenterVertically) {
             Text("$%.2f".format(item.price))
@@ -218,6 +234,8 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
             Chip("+ add") { editing = Editing.TAG }
         }
     }
+    if (editing == Editing.TAG) TextRow("Add tag", true, {}, close, null, { v -> v?.let { t -> save { it.copy(tags = (it.tags + t).distinct()) } } },
+        suggestions = ranked(emptyList(), all.flatMap { it.tags }).filter { it !in item.tags }) {}
     // Interchangeable: picked by hand from items that can go in the same slot.
     if (onSaveMany != null) {
         var picking by remember { mutableStateOf(false) }
@@ -235,13 +253,14 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
             { picking = false })
     }
     FieldRow("To do") { Chips { Chip(if (item.todo) "To do ✓" else "To do", selected = item.todo) { save { it.copy(todo = !it.todo) } } } }
-    FieldRow("Notes", { editing = Editing.NOTES }) { if (item.notes.isEmpty()) EmptyValue(false) else Text(item.notes) }
+    TextRow("Notes", editing == Editing.NOTES, open(Editing.NOTES), close, item.notes.ifEmpty { null }, { v -> save { it.copy(notes = v.orEmpty()) } },
+        singleLine = false) { if (item.notes.isEmpty()) EmptyValue(false) else Text(item.notes) }
 
     // Other details and the rarely changed fields, folded until you want them.
     var moreOpen by remember { mutableStateOf(false) }
     Text("${if (moreOpen) "▾" else "▸"} MORE", style = Label.copy(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = Palette.ink),
         modifier = Modifier.fillMaxWidth().clickable { moreOpen = !moreOpen }.padding(top = 16.dp, bottom = 6.dp))
-    if (moreOpen) MoreFields(item, all, ::save) { editing = it }
+    if (moreOpen) MoreFields(item, all, ::save, editing) { editing = it }
     if (!isNew) Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
         if (item.retiredOn == null) TextAction("Retire…") { editing = Editing.RETIRE }
         else Column(horizontalAlignment = Alignment.End) {
@@ -254,7 +273,7 @@ fun Details(item: Item, all: List<Item>, groups: List<Group>, shops: List<Shop>,
 }
 
 @Composable
-private fun MoreFields(item: Item, all: List<Item>, save: ((Item) -> Item) -> Unit, onEdit: (Editing) -> Unit) {
+private fun MoreFields(item: Item, all: List<Item>, save: ((Item) -> Item) -> Unit, editing: Editing?, onEdit: (Editing?) -> Unit) {
     val type = Types[item.type]
     fun setDetail(f: String, values: List<String>) = save { it.copy(details = (it.details + (f to values)).filterValues { l -> l.isNotEmpty() }) }
     for (f in type?.detailFields.orEmpty()) FieldRow(DETAIL_LABELS[f] ?: f) {
@@ -278,7 +297,8 @@ private fun MoreFields(item: Item, all: List<Item>, save: ((Item) -> Item) -> Un
             Chip(w.replaceFirstChar(Char::uppercase), selected = item.weather == w) { save { it.copy(weather = if (it.weather == w) null else w) } }
         } }
     }
-    FieldRow("Size", { onEdit(Editing.SIZE) }) { if (item.size == null) EmptyValue(false) else Text(item.size) }
+    TextRow("Size", editing == Editing.SIZE, { onEdit(Editing.SIZE) }, { onEdit(null) }, item.size, { v -> save { it.copy(size = v) } },
+        suggestions = ranked(emptyList(), all.mapNotNull { it.size })) { if (item.size == null) EmptyValue(false) else Text(item.size) }
     item.extra.forEach { (k, v) ->
         FieldRow(k) { Row { Text(v, color = Palette.mute, fontSize = 13.sp, modifier = Modifier.weight(1f))
             Text(" ✕", color = Palette.mute, modifier = Modifier.clickable { save { it.copy(extra = it.extra - k) } }) } }
@@ -295,11 +315,8 @@ private fun EditDialogs(
     val shop = shops.firstOrNull { it.name == item.where }
     val close = onClose
     when (editing) {
-        Editing.NAME -> TextDialog("Name", item.name, { v -> v?.let { n -> save { it.copy(name = n) } }; close() }, close)
         Editing.TYPE -> PickDialog("Type", Section.entries.map { s -> s.label to Types.all.filter { it.section == s }.map { it.label } },
             type?.label, { label -> save { it.copy(type = Types.all.first { t -> t.label == label }.key) }; close() }, close)
-        Editing.BRAND -> TextDialog("Brand", item.brand?.takeIf { it != NOT_APPLICABLE }, { v -> save { it.copy(brand = v) }; close() }, close,
-            extra = listOf("N/A" to NOT_APPLICABLE))
         Editing.COLOUR -> ColourDialog(item.colours, { cs -> save { it.copy(colours = cs) } }, close)
         Editing.MATERIAL_ADD -> TextDialog("Add material", null, { v -> v?.let { m -> save { it.copy(materials = it.materials.filterNot { x -> x.name == NOT_APPLICABLE } + parseMaterial(m)) } }; close() }, close,
             hint = "e.g. “Cotton 55”", extra = MATERIALS.getValue(type?.materials ?: com.kzhovn.wardrobe.model.MaterialList.GARMENT)
@@ -308,21 +325,6 @@ private fun EditDialogs(
             onPick = { v -> save { it.copy(where = v, whereDetail = if (v == it.where) it.whereDetail else null) }; close() },
             onNew = { name, secondhand -> onSaveShop(Shop(name, secondhand)); save { it.copy(where = name, whereDetail = null) }; close() },
             onClear = { save { it.copy(where = null, whereDetail = null) }; close() }, onDismiss = close)
-        Editing.WHERE_DETAIL -> TextDialog(if (shop != null) "Which one" else "From whom", item.whereDetail,
-            { v -> save { it.copy(whereDetail = v) }; if (v != null && shop != null && v !in shop.locations) onSaveShop(shop.copy(locations = shop.locations + v)); close() },
-            close, extra = shop?.locations.orEmpty().map { it to it })
-        Editing.WHEN -> {
-            var error by remember { mutableStateOf<String?>(null) }
-            TextDialog("When", formatWhen(item.whenFrom, item.whenTo), { v ->
-                if (v == null) { save { it.copy(whenFrom = null, whenTo = null) }; close() }
-                else parseWhen(v)?.let { (f, t) -> save { it.copy(whenFrom = f, whenTo = t) }; close() } ?: run { error = "Try “Sep 2024”, “2024” or “2014–2018”." }
-            }, close, hint = error ?: "a date, “Sep 2024”, “2024”, or “2014–2018”", extra = listOf("Today" to LocalDate.now().toString()))
-        }
-        Editing.PRICE -> TextDialog("Price", item.price?.toString(), { v ->
-            save { it.copy(price = v?.removePrefix("$")?.toDoubleOrNull()) }; close() }, close, keyboard = KeyboardType.Decimal)
-        Editing.TAG -> TextDialog("Add tag", null, { v -> v?.let { t -> save { it.copy(tags = (it.tags + t).distinct()) } }; close() }, close)
-        Editing.NOTES -> TextDialog("Notes", item.notes, { v -> save { it.copy(notes = v.orEmpty()) }; close() }, close, singleLine = false)
-        Editing.SIZE -> TextDialog("Size", item.size, { v -> save { it.copy(size = v) }; close() }, close)
         Editing.DETAIL_ADD -> TextDialog("Add detail", null, { v -> v?.let { d ->
             save { it.copy(details = it.details + ("details" to (it.details["details"].orEmpty() + d).distinct())) } }; close() }, close)
         Editing.RETIRE -> TextDialog("Retire: why?", null, { v ->
@@ -330,7 +332,7 @@ private fun EditDialogs(
             hint = "Kept forever; search “retired” to see it again.", extra = listOf("Holes" to "holes", "Doesn't fit" to "doesn't fit", "Don't like it" to "don't like it"))
         Editing.UNRETIRE -> ConfirmDialog("Bring it back?", "It goes back into your wardrobe.", "Bring back",
             { save { it.copy(retiredOn = null, retireReason = null) }; close() }, close)
-        null -> {}
+        else -> {}
     }
     editMaterial?.let { m ->
         TextDialog(m.name, m.percent?.toString(), { v ->

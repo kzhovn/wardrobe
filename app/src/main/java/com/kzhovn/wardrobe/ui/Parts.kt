@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -153,3 +155,63 @@ private fun AllChoicesDialog(choices: List<String>, onPick: (String) -> Unit, on
 /** Values in use across the wardrobe first (most used first), then the starting list. */
 fun ranked(starting: List<String>, inUse: List<String>): List<String> =
     (inUse.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } + starting).distinct()
+
+/**
+ * A text field that edits in its own row (mockup 44 A): a plain row until tapped, then an input in place with
+ * earlier values as chips, narrowing as you type. Return or a chip saves; text typed before tapping away is kept.
+ * [check] returns what's wrong with a value, or null; [special] is a chip like N/A that saves its own value.
+ */
+@Composable
+fun TextRow(
+    label: String, open: Boolean, onOpen: () -> Unit, onClose: () -> Unit, initial: String?, onDone: (String?) -> Unit,
+    suggestions: List<String> = emptyList(), special: Pair<String, String>? = null,
+    keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+    singleLine: Boolean = true, check: (String) -> String? = { null }, content: @Composable () -> Unit,
+) {
+    if (!open) { FieldRow(label, onOpen, content); return }
+    var text by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(initial.orEmpty(),
+            androidx.compose.ui.text.TextRange(initial.orEmpty().length)))
+    }
+    var error by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var finished by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    val typed = text.text.trim()
+    fun finish(v: String?) {
+        val problem = v?.let(check)
+        if (problem != null) { error = problem; return }
+        finished = true; onDone(v); onClose()
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
+    // Tapping another row closes this one; what was typed is kept, if it's valid.
+    val latest = androidx.compose.runtime.rememberUpdatedState(typed)
+    val save = androidx.compose.runtime.rememberUpdatedState(onDone)
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { val v = latest.value.ifEmpty { null }; if (!finished && v != initial && (v == null || check(v) == null)) save.value(v) }
+    }
+    Column(Modifier.fillMaxWidth().background(Palette.soft).padding(vertical = 8.dp)) {
+        Text(label.uppercase(), style = Label.copy(color = Palette.accent))
+        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.text.BasicTextField(text, { text = it; error = null }, singleLine = singleLine,
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, color = Palette.ink),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.accent),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboard,
+                    imeAction = if (singleLine) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { finish(typed.ifEmpty { null }) }),
+                modifier = Modifier.weight(1f).focusRequester(focus))
+            if (text.text.isNotEmpty()) Text("✕", color = Palette.mute, fontSize = 13.sp,
+                modifier = Modifier.clickable { text = androidx.compose.ui.text.input.TextFieldValue("") }.padding(start = 8.dp))
+        }
+        Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(1.5.dp).background(if (error != null) Palette.amber else Palette.accent))
+        val matches = suggestions.filter { typed.isEmpty() || it.contains(typed, ignoreCase = true) }.filter { it != typed }.take(8)
+        if (matches.isNotEmpty() || special != null) Chips {
+            matches.forEach { Chip(it) { finish(it) } }
+            special?.let { (shown, value) -> Chip(shown) { finish(value) } }
+        }
+        when {
+            error != null -> Text(error!!, color = Palette.amber, fontSize = 11.sp)
+            singleLine && typed.isNotEmpty() && typed != initial -> Text("↵ saves “$typed”", color = Palette.mute, fontSize = 11.sp)
+        }
+    }
+    HorizontalDivider(color = Palette.rule)
+}
