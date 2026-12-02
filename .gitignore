@@ -7,3 +7,6 @@ local.properties
 # a converted bundle holds personal photos
 *.wardrobe.zip
 app/src/main/assets/interactive_segmentation.task
+
+# Mockups embed photos of the wardrobe; they stay on this disk.
+docs/mockups/
