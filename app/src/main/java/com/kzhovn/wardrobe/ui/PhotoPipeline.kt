@@ -122,7 +122,8 @@ object PhotoPipeline {
         val a = FloatArray(w * h) { i -> fg?.let { opaque(it[i]) } ?: 1f }
         for (spot in e.erased) {
             val m = p.mask(spot)
-            for (i in a.indices) a[i] *= 1 - opaque(m[i])
+            // Erasing cuts further into the soft edge than keeping does, so no faint outline is left behind.
+            for (i in a.indices) a[i] *= 1 - ((m[i] - 0.1f) / 0.3f).coerceIn(0f, 1f)
         }
         if (brush != null && brush.width == w && brush.height == h) {
             val b = IntArray(w * h).also { brush.getPixels(it, 0, w, 0, 0, w, h) }

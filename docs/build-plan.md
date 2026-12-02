@@ -52,7 +52,7 @@ Phone app first (MVP), in steps that each leave something usable on the phone. R
 - Photo pipeline: background removal, straighten, colour extraction (k-means on the masked pixels → shade +
   colour group), brighten; Adjust photo screen with switches, revert, undo; Erase (tap a subject, brushes).
 - Run background removal on the 35 imported photos that still have one.
-- Done when: adding a new garment takes a photo and a couple of taps. **Built 2026-11-30**, not yet checked on the phone: +
+- Done when: adding a new garment takes a photo and a couple of taps. **Built 2026-11-30**, checked on the phone 2026-12-01: +
   in the item list's header; CameraX burst; review reuses the item's Details (type chips up front); MediaPipe
   interactive segmenter on the CPU (ML Kit crashed natively); photo edits kept as settings on `Photo` over the original. Fill in's photo row removes
   the background in one tap (the imported photos). Type isn't guessed from the photo (no classifier).
