@@ -49,6 +49,11 @@ fun WardrobeTheme(content: @Composable () -> Unit) {
             primary = Palette.accent, onPrimary = Color.White, background = Color.White, surface = Color.White,
             onBackground = Palette.ink, onSurface = Palette.ink, surfaceVariant = Palette.fill, outline = Palette.rule,
             secondaryContainer = Palette.fill, onSecondaryContainer = Palette.ink,
+            // Menus, dialogs and sheets take these; left alone they're Material's lavender.
+            surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White, surfaceContainer = Color.White,
+            surfaceContainerHigh = Color.White, surfaceContainerHighest = Palette.fill, surfaceTint = Color.White,
+            onSurfaceVariant = Palette.mute, outlineVariant = Palette.rule, secondary = Palette.accent,
+            primaryContainer = Palette.fill, onPrimaryContainer = Palette.ink,
         ),
         typography = Typography(
             bodyLarge = base.copy(fontSize = 15.sp), bodyMedium = base.copy(fontSize = 13.5.sp),

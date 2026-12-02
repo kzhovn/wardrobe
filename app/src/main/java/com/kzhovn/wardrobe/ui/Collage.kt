@@ -52,7 +52,7 @@ import com.kzhovn.wardrobe.model.layoutOutfit
  * A photo as drawn in a collage, in pixels of the collage. An automatically placed photo is drawn so its garment
  * fills the layout's rect ([fit] false); a hand-placed one (a [Placement]) fits a square box, as imported.
  */
-class Drawn(val item: Item, val photo: String, val x: Float, val y: Float, val w: Float, val h: Float, val rotate: Float, val z: Float,
+class Drawn(val item: Item, val photo: String?, val x: Float, val y: Float, val w: Float, val h: Float, val rotate: Float, val z: Float,
             val fit: Boolean, val garment: Rect) {
     fun contains(p: Offset) = garment.translate(x, y).contains(p)
 }
@@ -99,7 +99,7 @@ fun drawn(outfit: Outfit, byId: Map<String, Item>, metrics: Map<String, Metrics>
     }
     return Laid(outfit.items.mapNotNull { oi ->
         val item = byId[oi.itemId] ?: return@mapNotNull null
-        val photo = item.photos.firstOrNull()?.file ?: return@mapNotNull null
+        val photo = item.photos.firstOrNull()?.file   // none: drawn as its silhouette
         val p = oi.placement
         if (p != null) {
             val side = frame.s * 0.4f * p.scale.toFloat()
@@ -143,8 +143,9 @@ fun Collage(outfit: Outfit, byId: Map<String, Item>, modifier: Modifier = Modifi
                     drawContent()
                     drawRect(Palette.ink, d.garment.topLeft, d.garment.size, style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
                 } else Modifier)) {
-                AsyncImage(photoFile(context, d.photo), d.item.name,
+                if (d.photo != null) AsyncImage(photoFile(context, d.photo), d.item.name,
                     contentScale = if (d.fit) ContentScale.Fit else ContentScale.FillBounds, modifier = Modifier.size(d.w.toDp(), d.h.toDp()))
+                else Silhouette(d.item, Modifier.size(d.w.toDp(), d.h.toDp()))
             }
         }
     }

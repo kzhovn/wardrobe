@@ -70,10 +70,12 @@ class Worn(val dates: List<String>, val outfits: List<Pair<String, Outfit>>, val
 fun ItemDetailScreen(
     item: Item, all: List<Item>, worn: Worn, groups: List<Group>, shops: List<Shop>,
     onSave: (Item) -> Unit, onSaveShop: (Shop) -> Unit, onOpen: (Item) -> Unit, onPhoto: () -> Unit,
-    onSaveMany: (List<Item>) -> Unit,
+    onSaveMany: (List<Item>) -> Unit, onBack: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(Color.White)) {
+        Text("‹", color = Palette.mute, fontSize = 24.sp,
+            modifier = Modifier.clickable(onClick = onBack).padding(start = 16.dp, top = 8.dp, end = 16.dp))
         Header(item, worn, onPhoto)
         TabRow(tab, containerColor = Color.White, contentColor = Palette.ink, modifier = Modifier.padding(horizontal = 14.dp),
             indicator = { TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(it[tab]), color = Palette.accent) },
@@ -99,8 +101,12 @@ fun ItemDetailScreen(
 @Composable
 private fun Header(item: Item, worn: Worn, onPhoto: () -> Unit) {
     val type = Types[item.type]
-    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        ItemPhoto(item, Modifier.size(100.dp).clickable(onClick = onPhoto))
+    Row(Modifier.padding(16.dp, 4.dp, 16.dp, 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.clickable(onClick = onPhoto), horizontalAlignment = Alignment.CenterHorizontally) {
+            ItemPhoto(item, Modifier.size(100.dp))
+            Text(if (item.photos.isEmpty()) "ADD PHOTO" else "ADJUST", style = Label.copy(fontSize = 10.sp, color = Palette.accent),
+                modifier = Modifier.padding(top = 4.dp))
+        }
         Column(Modifier.padding(start = 14.dp)) {
             Text(item.name, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
             Muted(listOfNotNull(type?.label, item.brand?.takeIf { it != NOT_APPLICABLE }).joinToString(" · "))

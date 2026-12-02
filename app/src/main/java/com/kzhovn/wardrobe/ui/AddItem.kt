@@ -155,7 +155,7 @@ fun ReviewScreen(
     val parsed = remember(typed) { typed?.let { t -> parseName(t, all.mapNotNull { it.brand }.distinct()) } }
     var draft by remember(photo, typed) {
         mutableStateOf(Item(id = UUID.randomUUID().toString(), name = typed ?: suggestName(null, null), type = parsed?.type ?: "",
-            brand = parsed?.brand, groups = groups.take(1).map { it.name }, whenFrom = LocalDate.now().toString()))
+            brand = parsed?.brand, colours = listOfNotNull(parsed?.colour?.let { com.kzhovn.wardrobe.data.Colour(it) }), groups = groups.take(1).map { it.name }, whenFrom = LocalDate.now().toString()))
     }
     // The name follows type and colour until you change it yourself.
     var named by remember(photo, typed) { mutableStateOf(typed != null) }

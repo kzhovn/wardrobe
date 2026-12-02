@@ -204,6 +204,10 @@ first of its slots that's open; dragging moves it to any slot.
 - Stitch on pure white: **espresso #4A3426** for text and lines with warm fills (#F3EEEA, calendar days
   #F8F5F2, collage background #FDFBFA); **bright teal #1F8A8A** highlight (selected day, + marks, Add item; no
   glow); amber #C8701B for missing things (27, 40).
+- An item with no photo yet shows its type's silhouette (shirt, coat, pants, belt…) filled with its main colour, in
+  lists and in collages; a name like "Orange jacket" sets the colour group when it's added.
+- Menus, dialogs and sheets are white (no Material lavender); the item page has ‹ and ADJUST / ADD PHOTO under
+  its photo.
 - Rounded soft fills, solid hairlines, no dotted lines except the Adjust selection. IBM Plex Mono for dates,
   labels and buttons; Work Sans for names and values. Narrow label column.
 - Ruled out: Raspberry's palette, dark mode, calendar tinted by outfit colour, cubbies, the mannequin.

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +49,10 @@ fun ItemPhoto(item: Item, modifier: Modifier = Modifier, photo: String? = item.p
             model = photoFile(context, photo), contentDescription = item.name,
             contentScale = ContentScale.Fit, modifier = Modifier.padding(6.dp),
         )
+        // No photo yet (added by name): its type's shape in its colour stands in, else a hanger.
+        else if (hasSilhouette(item.type)) Silhouette(item, Modifier.fillMaxSize().padding(10.dp))
+        else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Checkroom, item.name,
+            tint = Palette.mute.copy(alpha = 0.45f), modifier = Modifier.fillMaxSize(0.5f))
     }
 }
 

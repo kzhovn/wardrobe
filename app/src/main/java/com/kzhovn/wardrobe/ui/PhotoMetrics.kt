@@ -23,6 +23,7 @@ object PhotoMetrics {
     private val known = mutableStateMapOf<String, Metrics>()
     private val lock = Mutex()
     private var loaded = false
+    private val shapes = HashMap<String, Metrics?>()
 
     /** The metrics for these items' main photos, filling in as they're measured. */
     @Composable
@@ -30,7 +31,11 @@ object PhotoMetrics {
         val context = LocalContext.current
         val files = items.mapNotNull { it.photos.firstOrNull()?.file }
         LaunchedEffect(files) { ensure(context, files) }
-        return items.mapNotNull { i -> i.photos.firstOrNull()?.file?.let(known::get)?.let { i.id to it } }.toMap()
+        // Items with no photo are laid out by their type's silhouette.
+        return items.mapNotNull { i ->
+            val file = i.photos.firstOrNull()?.file
+            (if (file != null) known[file] else shapes.getOrPut(i.type) { silhouetteBitmap(i.type)?.let(::measure) })?.let { i.id to it }
+        }.toMap()
     }
 
     private suspend fun ensure(context: Context, files: List<String>) = lock.withLock {
@@ -62,9 +67,12 @@ object PhotoMetrics {
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 200) sample *= 2
         val bmp = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        return measure(bmp).also { bmp.recycle() }
+    }
+
+    private fun measure(bmp: android.graphics.Bitmap): Metrics? {
         val w = bmp.width; val h = bmp.height
         val px = IntArray(w * h).also { bmp.getPixels(it, 0, w, 0, 0, w, h) }
-        bmp.recycle()
         fun solid(x: Int, y: Int) = (px[y * w + x] ushr 24) > 40
         var l = w; var t = h; var r = -1; var b = -1
         for (y in 0 until h) for (x in 0 until w) if (solid(x, y)) { l = minOf(l, x); r = maxOf(r, x); t = minOf(t, y); b = maxOf(b, y) }

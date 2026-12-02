@@ -35,16 +35,21 @@ private val TYPE_WORDS = mapOf(
     "gloves" to "gloves glove mittens",
 ).flatMap { (type, words) -> words.split(' ').map { it to type } }.toMap()
 
-class ParsedName(val brand: String?, val type: String?)
+class ParsedName(val brand: String?, val type: String?, val colour: String? = null)
 
-/** "madewell jeans" → brand Madewell (as spelled on your other items), type pants. */
+/** Words naming a colour group, beyond the groups' own names. */
+private val COLOUR_WORDS = mapOf("gray" to "Grey", "navy" to "Blue", "teal" to "Blue", "tan" to "Brown", "beige" to "Cream",
+    "ivory" to "Cream", "maroon" to "Red", "burgundy" to "Red", "olive" to "Green", "khaki" to "Brown", "lavender" to "Purple",
+    "multicolour" to MULTI, "multicolor" to MULTI) + COLOUR_GROUPS.associateBy { it.lowercase() }
+
+/** "madewell jeans" → brand Madewell (as spelled on your other items), type pants; "orange jacket" → colour Orange. */
 fun parseName(text: String, brands: Collection<String>): ParsedName {
     val lower = text.lowercase()
     val words = lower.split(Regex("[^a-z0-9-]+")).filter { it.isNotEmpty() }
     val type = words.firstNotNullOfOrNull { TYPE_WORDS[it] }
     val brand = brands.filter { it.isNotBlank() && Regex("\\b${Regex.escape(it.lowercase())}\\b").containsMatchIn(lower) }
         .maxByOrNull { it.length }
-    return ParsedName(brand, type)
+    return ParsedName(brand, type, words.firstNotNullOfOrNull { COLOUR_WORDS[it] })
 }
 
 /** "Blue shoes", from the main colour and the type; only what's known. */

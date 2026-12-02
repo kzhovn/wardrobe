@@ -18,6 +18,8 @@ class AddingTest {
         val p = parseName("madewell jeans", listOf("Madewell", "Old Navy"))
         assertEquals("Madewell", p.brand); assertEquals("pants", p.type)
         assertEquals("shirts", parseName("Striped t-shirt", emptyList()).type)
+        assertEquals("Orange", parseName("Orange jacket", emptyList()).colour)
+        assertEquals("Blue", parseName("navy wool skirt", emptyList()).colour)
         assertNull(parseName("something", listOf("Navy")).brand)
         assertEquals("Old Navy", parseName("old navy fleece", listOf("Navy", "Old Navy")).brand)
     }
