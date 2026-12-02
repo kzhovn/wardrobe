@@ -203,7 +203,9 @@ fun TextRow(
                 modifier = Modifier.clickable { text = androidx.compose.ui.text.input.TextFieldValue("") }.padding(start = 8.dp))
         }
         Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(1.5.dp).background(if (error != null) Palette.amber else Palette.accent))
-        val matches = suggestions.filter { typed.isEmpty() || it.contains(typed, ignoreCase = true) }.filter { it != typed }.take(8)
+        // Until you start typing over the current value, the most used ones show unfiltered.
+        val query = if (typed == initial.orEmpty()) "" else typed
+        val matches = suggestions.filter { query.isEmpty() || it.contains(query, ignoreCase = true) }.filter { it != typed }.take(8)
         if (matches.isNotEmpty() || special != null) Chips {
             matches.forEach { Chip(it) { finish(it) } }
             special?.let { (shown, value) -> Chip(shown) { finish(value) } }

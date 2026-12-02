@@ -70,9 +70,10 @@ private fun garment(m: Metrics?, w: Float, h: Float, fit: Boolean): Rect {
 }
 
 /**
- * Where hand placements sit in a collage: they're kept in a square frame (centre % and width 40% × scale of
- * its side), and that frame, grown to hold anything placed outside it, is fitted into the box. So an outfit
- * placed in one shape of box looks the same in any other. A pixel is [ox] + [s] × the frame fraction.
+ * Where hand placements sit in a collage: each is kept as a centre and a width (40% × scale) in a square frame,
+ * and the outfit's garments are fitted into the box the way the automatic layout is (filling 90% of it), so a
+ * placed outfit looks the same in any shape of box, and freezing an automatic one moves nothing. A pixel is
+ * [ox] + [s] × the frame fraction.
  */
 class Frame(val s: Float, val ox: Float, val oy: Float)
 
@@ -82,13 +83,19 @@ fun drawn(outfit: Outfit, byId: Map<String, Item>, metrics: Map<String, Metrics>
     val auto = fitToFrame(layoutOutfit(outfit, byId, metrics), width / height).associateBy { it.itemId }
     val placed = outfit.items.mapNotNull { it.placement }
     val frame = run {
-        fun half(p: Placement) = 0.2f * p.scale.toFloat()
-        val x0 = minOf(0f, placed.minOfOrNull { it.x.toFloat() / 100 - half(it) } ?: 0f)
-        val x1 = maxOf(1f, placed.maxOfOrNull { it.x.toFloat() / 100 + half(it) } ?: 1f)
-        val y0 = minOf(0f, placed.minOfOrNull { it.y.toFloat() / 100 - half(it) } ?: 0f)
-        val y1 = maxOf(1f, placed.maxOfOrNull { it.y.toFloat() / 100 + half(it) } ?: 1f)
-        val s = minOf(width / (x1 - x0), height / (y1 - y0))
-        Frame(s, (width - s * (x1 - x0)) / 2 - s * x0, (height - s * (y1 - y0)) / 2 - s * y0)
+        // The garments' outline in frame units (not their square boxes), as the automatic layout fits it.
+        val boxes = outfit.items.mapNotNull { oi ->
+            val p = oi.placement ?: return@mapNotNull null
+            val side = 0.4f * p.scale.toFloat()
+            garment(metrics[oi.itemId], side, side, true).translate(p.x.toFloat() / 100 - side / 2, p.y.toFloat() / 100 - side / 2)
+        }
+        if (boxes.isEmpty()) minOf(width, height).let { Frame(it, (width - it) / 2, (height - it) / 2) }
+        else {
+            val x0 = boxes.minOf { it.left }; val x1 = boxes.maxOf { it.right }
+            val y0 = boxes.minOf { it.top }; val y1 = boxes.maxOf { it.bottom }
+            val s = minOf(0.9f * width / (x1 - x0), 0.9f * height / (y1 - y0))
+            Frame(s, (width - s * (x1 - x0)) / 2 - s * x0, (height - s * (y1 - y0)) / 2 - s * y0)
+        }
     }
     return Laid(outfit.items.mapNotNull { oi ->
         val item = byId[oi.itemId] ?: return@mapNotNull null
