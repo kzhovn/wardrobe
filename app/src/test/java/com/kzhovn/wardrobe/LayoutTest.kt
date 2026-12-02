@@ -72,6 +72,8 @@ class LayoutTest {
         assertTrue(shoes.y < legs.bottom && shoes.bottom > legs.bottom)
         val (_, shorts) = outfit(item("tee", "shirts"), item("shorts", "shorts"), item("shoes", "shoes"))
         assertTrue(shorts.first { it.itemId == "shoes" }.y > shorts.first { it.itemId == "shorts" }.bottom)
+        val (_, noLegs) = outfit(item("tee", "shirts"), item("cardi", "cardigans"), item("shoes", "shoes"))
+        assertTrue(noLegs.first { it.itemId == "shoes" }.y > noLegs.filter { it.itemId != "shoes" }.maxOf { it.bottom })
     }
 
     @Test fun tuckedPantsAreDrawnOverTheTop() {

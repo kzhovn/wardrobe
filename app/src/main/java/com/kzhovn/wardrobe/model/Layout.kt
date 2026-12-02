@@ -145,7 +145,9 @@ fun layoutOutfit(outfit: Outfit, byId: Map<String, Item>, metrics: Map<String, M
     val feet = slot(Slot.FEET)
     for (i in feet) {
         val w = 0.72f * U; val h = w * m(i)!!.ar
-        var y = if (short && slot(Slot.SOCKS).isEmpty()) lowest + 0.08f * U else lowest - 0.7f * h
+        // Nothing on the legs (no pants, no dress) leaves nothing for shoes to overlap: they go below.
+        val bare = (short || (L == null && dress == null && under.isEmpty())) && slot(Slot.SOCKS).isEmpty()
+        var y = if (bare) maxOf(lowest, P.maxOfOrNull { it.bottom } ?: lowest) + 0.08f * U else lowest - 0.7f * h
         sock?.let { y = max(y, it.y + 0.3f * U + 0.45f * (it.h - 0.3f * U)) }
         put(i, 0.32f * U, y, 40f, w = w)
     }
